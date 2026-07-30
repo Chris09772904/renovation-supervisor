@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: renovation-supervisor
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: node server.js
+    healthCheckPath: /admin
+    envVars:
+      - key: NODE_ENV
+        value: production

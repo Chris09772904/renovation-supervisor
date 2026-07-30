@@ -1,0 +1,185 @@
+{
+  "projects": {
+    "panyuwanda": {
+      "id": "panyuwanda",
+      "name": "番禺万达广场店",
+      "startDate": "2026-07-27",
+      "finishDate": "2026-08-20",
+      "pin": "8888",
+      "tasks": [
+        {
+          "id": "t1",
+          "name": "拆除工程",
+          "icon": "hammer",
+          "start": 1,
+          "dur": 3,
+          "labor": "3人",
+          "done": true,
+          "note": ""
+        },
+        {
+          "id": "t2",
+          "name": "围挡搭建",
+          "icon": "fence",
+          "start": 3,
+          "dur": 1,
+          "labor": "2人",
+          "done": true,
+          "note": ""
+        },
+        {
+          "id": "t3",
+          "name": "砌墙隔断",
+          "icon": "wall",
+          "start": 3,
+          "dur": 1,
+          "labor": "1人",
+          "done": false,
+          "note": ""
+        },
+        {
+          "id": "t4",
+          "name": "水电开槽",
+          "icon": "flash",
+          "start": 3,
+          "dur": 3,
+          "labor": "3人",
+          "done": false,
+          "note": ""
+        },
+        {
+          "id": "t5",
+          "name": "防水工程",
+          "icon": "water-opacity",
+          "start": 6,
+          "dur": 2,
+          "labor": "2人",
+          "done": false,
+          "note": ""
+        },
+        {
+          "id": "t6",
+          "name": "吊顶框架",
+          "icon": "ceiling-light",
+          "start": 6,
+          "dur": 7,
+          "labor": "包括第三人",
+          "done": false,
+          "note": ""
+        },
+        {
+          "id": "t7",
+          "name": "机电安装",
+          "icon": "power-plug-outline",
+          "start": 6,
+          "dur": 2,
+          "labor": "电工第三人",
+          "done": false,
+          "note": ""
+        },
+        {
+          "id": "t8",
+          "name": "消防配合",
+          "icon": "fire-extinguisher",
+          "start": 6,
+          "dur": 2,
+          "labor": "消防配合",
+          "done": false,
+          "note": ""
+        },
+        {
+          "id": "t9",
+          "name": "瓦工贴砖",
+          "icon": "grid",
+          "start": 7,
+          "dur": 4,
+          "labor": "3人",
+          "done": false,
+          "note": ""
+        },
+        {
+          "id": "t10",
+          "name": "美缝处理",
+          "icon": "format-color-fill",
+          "start": 8,
+          "dur": 2,
+          "labor": "2人",
+          "done": false,
+          "note": ""
+        },
+        {
+          "id": "t11",
+          "name": "吊顶封板",
+          "icon": "window-shutter",
+          "start": 13,
+          "dur": 2,
+          "labor": "包括第二人",
+          "done": false,
+          "note": ""
+        },
+        {
+          "id": "t12",
+          "name": "墙面油漆",
+          "icon": "format-paint",
+          "start": 17,
+          "dur": 3,
+          "labor": "3人",
+          "done": false,
+          "note": ""
+        },
+        {
+          "id": "t13",
+          "name": "门安装",
+          "icon": "door",
+          "start": 18,
+          "dur": 1,
+          "labor": "2人",
+          "done": false,
+          "note": ""
+        },
+        {
+          "id": "t14",
+          "name": "招牌安装",
+          "icon": "sign-direction",
+          "start": 18,
+          "dur": 1,
+          "labor": "2人",
+          "done": false,
+          "note": ""
+        },
+        {
+          "id": "t15",
+          "name": "围挡拆除",
+          "icon": "boom-gate",
+          "start": 18,
+          "dur": 1,
+          "labor": "2人",
+          "done": false,
+          "note": ""
+        },
+        {
+          "id": "t16",
+          "name": "垃圾清运",
+          "icon": "trash-can-outline",
+          "start": 19,
+          "dur": 1,
+          "labor": "2人",
+          "done": false,
+          "note": ""
+        },
+        {
+          "id": "t17",
+          "name": "开荒保洁",
+          "icon": "broom",
+          "start": 20,
+          "dur": 1,
+          "labor": "2人",
+          "done": false,
+          "note": ""
+        }
+      ],
+      "createdAt": "2026-07-27T00:00:00.000Z",
+      "updatedAt": "2026-07-30T06:09:03.469Z"
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "name": "renovation-supervisor",
+  "version": "1.0.0",
+  "description": "装修进度监督系统 - 后端定制 + 客户监督前端",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2"
+  }
+}

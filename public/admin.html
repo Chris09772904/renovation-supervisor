@@ -1,0 +1,1445 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#1e3a5f">
+<title>装修管理后台</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/css/materialdesignicons.min.css">
+<style>
+  :root {
+    --navy: #1e3a5f;
+    --navy-light: #2a4d7a;
+    --navy-dark: #15293f;
+    --navy-soft: #eef2f7;
+    --amber: #f59e0b;
+    --amber-light: #fbbf24;
+    --amber-dark: #d97706;
+    --emerald: #059669;
+    --emerald-light: #10b981;
+    --red: #dc2626;
+    --red-light: #ef4444;
+    --bg: #e8ecf2;
+    --white: #ffffff;
+    --text: #1f2937;
+    --text-mid: #4b5563;
+    --text-light: #6b7280;
+    --text-faint: #9ca3af;
+    --border: #e5e7eb;
+    --border-strong: #d1d5db;
+    --shadow-sm: 0 1px 3px rgba(30, 58, 95, 0.06);
+    --shadow: 0 2px 10px rgba(30, 58, 95, 0.08);
+    --shadow-md: 0 4px 16px rgba(30, 58, 95, 0.12);
+    --shadow-lg: 0 10px 30px rgba(30, 58, 95, 0.18);
+    --radius: 14px;
+    --radius-sm: 10px;
+    --radius-lg: 20px;
+    --header-h: 56px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  html, body { height: 100%; }
+
+  body {
+    font-family: 'Noto Sans SC', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background-color: var(--bg);
+    background-image: radial-gradient(circle, rgba(30, 58, 95, 0.08) 1px, transparent 1px);
+    background-size: 22px 22px;
+    color: var(--text);
+    font-size: 15px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    display: flex;
+    justify-content: center;
+  }
+
+  /* ===== App Shell ===== */
+  #app {
+    width: 100%;
+    max-width: 480px;
+    min-height: 100vh;
+    background: var(--bg);
+    background-image: radial-gradient(circle, rgba(30, 58, 95, 0.06) 1px, transparent 1px);
+    background-size: 22px 22px;
+    box-shadow: 0 0 40px rgba(30, 58, 95, 0.12);
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  .view { display: none; animation: fadeIn .28s ease; }
+  .view.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes scaleIn { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: scale(1); } }
+  @keyframes shake { 0%,100%{transform:translateX(0);} 20%,60%{transform:translateX(-8px);} 40%,80%{transform:translateX(8px);} }
+
+  /* ===== Buttons ===== */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    border: none; border-radius: var(--radius-sm); font-family: inherit;
+    font-size: 14px; font-weight: 500; padding: 11px 16px; cursor: pointer;
+    transition: transform .12s ease, box-shadow .2s ease, background .2s ease, opacity .2s;
+    user-select: none; white-space: nowrap;
+  }
+  .btn:active { transform: scale(0.96); }
+  .btn:disabled { opacity: .5; pointer-events: none; }
+  .btn .mdi { font-size: 18px; }
+  .btn-primary { background: var(--navy); color: #fff; box-shadow: var(--shadow-sm); }
+  .btn-primary:active { background: var(--navy-dark); }
+  .btn-amber { background: var(--amber); color: #fff; box-shadow: 0 2px 8px rgba(245,158,11,.35); }
+  .btn-amber:active { background: var(--amber-dark); }
+  .btn-emerald { background: var(--emerald); color: #fff; }
+  .btn-danger { background: var(--red); color: #fff; }
+  .btn-ghost { background: var(--navy-soft); color: var(--navy); }
+  .btn-outline { background: #fff; color: var(--navy); border: 1.5px solid var(--border-strong); }
+  .btn-block { width: 100%; }
+  .btn-sm { padding: 7px 12px; font-size: 13px; border-radius: 8px; }
+  .btn-icon {
+    width: 38px; height: 38px; padding: 0; border-radius: 10px;
+    background: var(--navy-soft); color: var(--navy);
+  }
+  .btn-icon:active { background: #dde4ee; }
+
+  /* ===== Header ===== */
+  .header {
+    position: sticky; top: 0; z-index: 40;
+    height: var(--header-h);
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%);
+    color: #fff;
+    display: flex; align-items: center; gap: 10px;
+    padding: 0 14px;
+    box-shadow: 0 2px 12px rgba(30,58,95,.25);
+  }
+  .header .title { font-size: 17px; font-weight: 700; flex: 1; letter-spacing: .5px; }
+  .header .mdi { font-size: 22px; }
+  .header-btn {
+    width: 38px; height: 38px; border: none; background: rgba(255,255,255,.12);
+    color: #fff; border-radius: 10px; display: flex; align-items: center; justify-content: center;
+    cursor: pointer; transition: background .2s;
+  }
+  .header-btn:active { background: rgba(255,255,255,.24); }
+  .header-btn .mdi { font-size: 20px; }
+
+  /* ===== PIN Login ===== */
+  #view-pin {
+    min-height: 100vh;
+    background: linear-gradient(160deg, var(--navy-dark) 0%, var(--navy) 55%, var(--navy-light) 100%);
+    display: flex; align-items: center; justify-content: center;
+    padding: 32px 24px;
+  }
+  .pin-card {
+    width: 100%;
+    background: rgba(255,255,255,.06);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(255,255,255,.14);
+    border-radius: var(--radius-lg);
+    padding: 36px 26px 30px;
+    text-align: center;
+    box-shadow: 0 20px 50px rgba(0,0,0,.35);
+    animation: scaleIn .4s ease;
+  }
+  .pin-icon-wrap {
+    width: 76px; height: 76px; margin: 0 auto 18px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--amber) 0%, var(--amber-dark) 100%);
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 8px 22px rgba(245,158,11,.45);
+  }
+  .pin-icon-wrap .mdi { font-size: 38px; color: #fff; }
+  .pin-card h1 { color: #fff; font-size: 22px; font-weight: 700; margin-bottom: 6px; }
+  .pin-card p { color: rgba(255,255,255,.62); font-size: 13px; margin-bottom: 28px; }
+  .pin-dots {
+    display: flex; justify-content: center; gap: 14px; margin-bottom: 26px;
+  }
+  .pin-dot {
+    width: 16px; height: 16px; border-radius: 50%;
+    border: 2px solid rgba(255,255,255,.4);
+    transition: all .2s ease;
+    background: transparent;
+  }
+  .pin-dot.filled { background: var(--amber); border-color: var(--amber); box-shadow: 0 0 10px rgba(245,158,11,.6); }
+  .pin-dot.error { border-color: var(--red-light); animation: shake .4s ease; }
+  #pin-input {
+    position: absolute; opacity: 0; pointer-events: none;
+  }
+  .pin-pad {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 18px;
+  }
+  .pin-key {
+    height: 60px; border: 1px solid rgba(255,255,255,.16);
+    background: rgba(255,255,255,.07); color: #fff;
+    border-radius: 14px; font-size: 24px; font-weight: 500;
+    font-family: inherit; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: transform .1s, background .2s;
+  }
+  .pin-key:active { transform: scale(.92); background: rgba(255,255,255,.18); }
+  .pin-key.fn { background: transparent; border-color: transparent; font-size: 16px; }
+  .pin-key.fn .mdi { font-size: 22px; }
+  .pin-key:disabled { opacity: .35; }
+  .pin-hint { color: rgba(255,255,255,.4); font-size: 12px; margin-top: 10px; }
+
+  /* ===== Content container ===== */
+  .content { padding: 16px 14px 40px; }
+  .section-title {
+    display: flex; align-items: center; gap: 7px;
+    font-size: 13px; font-weight: 700; color: var(--text-light);
+    text-transform: uppercase; letter-spacing: .6px;
+    margin: 22px 4px 12px;
+  }
+  .section-title .mdi { font-size: 17px; color: var(--amber); }
+
+  /* ===== Cards ===== */
+  .card {
+    background: #fff; border-radius: var(--radius); padding: 16px;
+    box-shadow: var(--shadow); margin-bottom: 12px;
+  }
+
+  /* ===== Project List ===== */
+  .project-card {
+    background: #fff; border-radius: var(--radius); overflow: hidden;
+    box-shadow: var(--shadow); margin-bottom: 12px;
+    transition: transform .15s, box-shadow .2s;
+    animation: slideUp .3s ease backwards;
+  }
+  .project-card:active { transform: scale(.985); }
+  .project-card .pc-body { padding: 15px 16px; cursor: pointer; }
+  .pc-top { display: flex; align-items: flex-start; gap: 12px; }
+  .pc-badge {
+    width: 42px; height: 42px; border-radius: 12px; flex-shrink: 0;
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%);
+    color: #fff; display: flex; align-items: center; justify-content: center;
+  }
+  .pc-badge .mdi { font-size: 22px; }
+  .pc-main { flex: 1; min-width: 0; }
+  .pc-name { font-size: 16px; font-weight: 700; color: var(--text); margin-bottom: 4px; word-break: break-word; }
+  .pc-meta { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; color: var(--text-light); }
+  .pc-meta span { display: inline-flex; align-items: center; gap: 3px; }
+  .pc-meta .mdi { font-size: 14px; }
+  .pc-progress { margin-top: 13px; }
+  .pc-progress-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 12px; }
+  .pc-progress-pct { font-weight: 700; color: var(--navy); }
+  .pc-progress-bar { height: 7px; background: var(--border); border-radius: 4px; overflow: hidden; }
+  .pc-progress-fill { height: 100%; background: linear-gradient(90deg, var(--emerald) 0%, var(--emerald-light) 100%); border-radius: 4px; transition: width .5s ease; }
+  .pc-actions { display: flex; gap: 8px; padding: 0 16px 14px; }
+  .pc-actions .btn { flex: 1; }
+
+  .empty-state {
+    text-align: center; padding: 60px 24px; color: var(--text-light);
+  }
+  .empty-state .mdi { font-size: 56px; color: var(--text-faint); margin-bottom: 14px; }
+  .empty-state h3 { font-size: 16px; color: var(--text-mid); margin-bottom: 6px; }
+  .empty-state p { font-size: 13px; }
+
+  /* ===== Editor: Project Info ===== */
+  .field { margin-bottom: 14px; }
+  .field:last-child { margin-bottom: 0; }
+  .field label {
+    display: block; font-size: 12px; font-weight: 600; color: var(--text-light);
+    margin-bottom: 6px; letter-spacing: .3px;
+  }
+  .field label .req { color: var(--red); }
+  .input, .textarea, .select {
+    width: 100%; border: 1.5px solid var(--border-strong); border-radius: var(--radius-sm);
+    padding: 11px 13px; font-size: 15px; font-family: inherit; color: var(--text);
+    background: #fff; transition: border-color .2s, box-shadow .2s;
+  }
+  .input:focus, .textarea:focus, .select:focus {
+    outline: none; border-color: var(--navy); box-shadow: 0 0 0 3px rgba(30,58,95,.12);
+  }
+  .textarea { resize: vertical; min-height: 64px; }
+  .input-row { display: flex; gap: 10px; }
+  .input-row .field { flex: 1; }
+  .input-icon-btn {
+    display: flex; align-items: center; gap: 10px;
+    border: 1.5px solid var(--border-strong); border-radius: var(--radius-sm);
+    padding: 8px 12px; background: #fff; cursor: pointer; width: 100%;
+    transition: border-color .2s;
+  }
+  .input-icon-btn:active { border-color: var(--navy); }
+  .input-icon-btn .icon-preview {
+    width: 36px; height: 36px; border-radius: 9px; background: var(--navy-soft);
+    color: var(--navy); display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .input-icon-btn .icon-preview .mdi { font-size: 20px; }
+  .input-icon-btn .icon-text { flex: 1; text-align: left; font-size: 14px; color: var(--text-mid); }
+  .input-icon-btn .mdi.chev { color: var(--text-faint); font-size: 20px; }
+
+  /* ===== Task cards ===== */
+  .task-card {
+    background: #fff; border-radius: var(--radius); box-shadow: var(--shadow);
+    margin-bottom: 10px; overflow: hidden;
+    animation: slideUp .25s ease backwards;
+    border-left: 4px solid var(--border-strong);
+    transition: border-color .25s;
+  }
+  .task-card.done { border-left-color: var(--emerald); background: #f6fdfb; }
+  .task-card .tc-body { padding: 13px 14px; cursor: pointer; }
+  .tc-top { display: flex; align-items: center; gap: 11px; }
+  .tc-icon {
+    width: 40px; height: 40px; border-radius: 11px; flex-shrink: 0;
+    background: var(--navy-soft); color: var(--navy);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .tc-icon .mdi { font-size: 22px; }
+  .task-card.done .tc-icon { background: rgba(5,150,105,.12); color: var(--emerald); }
+  .tc-main { flex: 1; min-width: 0; }
+  .tc-name { font-size: 15px; font-weight: 600; color: var(--text); word-break: break-word; }
+  .task-card.done .tc-name { color: var(--text-light); }
+  .tc-meta { display: flex; flex-wrap: wrap; gap: 3px 11px; font-size: 12px; color: var(--text-light); margin-top: 3px; }
+  .tc-meta span { display: inline-flex; align-items: center; gap: 3px; }
+  .tc-meta .mdi { font-size: 13px; }
+  .tc-note {
+    margin-top: 8px; font-size: 12.5px; color: var(--text-mid);
+    background: var(--navy-soft); padding: 7px 10px; border-radius: 8px;
+    line-height: 1.45; word-break: break-word;
+  }
+  .tc-note .mdi { font-size: 14px; color: var(--amber); margin-right: 4px; vertical-align: -2px; }
+  .tc-check {
+    width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--border-strong);
+    background: #fff; cursor: pointer; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    transition: all .2s;
+  }
+  .tc-check .mdi { font-size: 18px; color: transparent; transition: color .2s; }
+  .tc-check.checked { background: var(--emerald); border-color: var(--emerald); }
+  .tc-check.checked .mdi { color: #fff; }
+  .tc-edit { padding: 14px; border-top: 1px solid var(--border); background: #fbfcfe; }
+  .tc-edit .field { margin-bottom: 12px; }
+  .tc-edit-actions { display: flex; gap: 8px; margin-top: 4px; }
+  .tc-edit-actions .btn { flex: 1; }
+
+  .day-pill {
+    display: inline-flex; align-items: center; gap: 3px;
+    background: var(--amber); color: #fff; font-size: 11px; font-weight: 600;
+    padding: 2px 7px; border-radius: 6px;
+  }
+
+  /* ===== Add task form ===== */
+  .add-task-form { background: #fff; border-radius: var(--radius); box-shadow: var(--shadow); padding: 16px; }
+  .add-task-form .form-actions { display: flex; gap: 8px; margin-top: 4px; }
+  .add-task-form .form-actions .btn { flex: 1; }
+
+  /* ===== Share link ===== */
+  .share-box {
+    background: #fff; border-radius: var(--radius); box-shadow: var(--shadow);
+    padding: 16px; border: 1px dashed var(--navy-light);
+  }
+  .share-url {
+    display: flex; align-items: center; gap: 8px; margin: 10px 0;
+    background: var(--navy-soft); border-radius: var(--radius-sm); padding: 10px 12px;
+  }
+  .share-url .url-text {
+    flex: 1; font-size: 12.5px; color: var(--navy); font-family: monospace;
+    word-break: break-all; line-height: 1.4;
+  }
+  .share-desc { font-size: 12.5px; color: var(--text-light); line-height: 1.55; margin-top: 10px; }
+  .share-desc .mdi { font-size: 15px; color: var(--amber); vertical-align: -2px; }
+  .share-pin-hint {
+    margin-top: 8px;
+    padding: 8px 12px;
+    background: var(--amber-bg, #fef3c7);
+    border-radius: 8px;
+    font-size: 13px;
+    color: #92400e;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .share-pin-hint .mdi { font-size: 16px; }
+  .share-pin-hint strong { font-size: 16px; letter-spacing: 2px; }
+
+  /* ===== Icon Picker Modal ===== */
+  .modal-overlay {
+    position: fixed; inset: 0; z-index: 100;
+    background: rgba(15, 25, 40, .5);
+    backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px);
+    display: none; align-items: flex-end; justify-content: center;
+    animation: fadeIn .2s ease;
+  }
+  .modal-overlay.active { display: flex; }
+  .modal-sheet {
+    width: 100%; max-width: 480px; height: 90vh; background: #fff;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    display: flex; flex-direction: column;
+    animation: slideUpModal .3s cubic-bezier(.22,1,.36,1);
+  }
+  @keyframes slideUpModal { from { transform: translateY(100%); } to { transform: translateY(0); } }
+  .modal-head {
+    padding: 16px 16px 12px; border-bottom: 1px solid var(--border);
+    position: relative;
+  }
+  .modal-grab { width: 38px; height: 4px; background: var(--border-strong); border-radius: 2px; margin: 0 auto 12px; }
+  .modal-head h3 { font-size: 16px; font-weight: 700; text-align: center; }
+  .modal-close {
+    position: absolute; right: 14px; top: 16px;
+    width: 32px; height: 32px; border: none; background: var(--navy-soft);
+    border-radius: 50%; color: var(--navy); cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .modal-close .mdi { font-size: 19px; }
+  .icon-search-wrap { padding: 12px 16px 8px; }
+  .icon-search {
+    width: 100%; border: 1.5px solid var(--border-strong); border-radius: var(--radius-sm);
+    padding: 10px 12px 10px 38px; font-size: 14px; font-family: inherit;
+    background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%239ca3af'%3E%3Cpath d='M9.5,3A6.5,6.5 0 0,1 16,9.5C16,11.11 15.41,12.59 14.44,13.73L14.71,14H15.5L20.5,19L19,20.5L14,15.5V14.71L13.73,14.44C12.59,15.41 11.11,16 9.5,16A6.5,6.5 0 0,1 3,9.5A6.5,6.5 0 0,1 9.5,3M9.5,5C7,5 5,7 5,9.5C5,12 7,14 9.5,14C12,14 14,12 14,9.5C14,7 12,5 9.5,5Z'/%3E%3C/svg%3E") no-repeat 12px center / 18px;
+  }
+  .icon-search:focus { outline: none; border-color: var(--navy); }
+  .chip-row {
+    display: flex; gap: 7px; overflow-x: auto; padding: 8px 16px 10px;
+    scrollbar-width: none;
+  }
+  .chip-row::-webkit-scrollbar { display: none; }
+  .chip {
+    flex-shrink: 0; border: 1.5px solid var(--border-strong); background: #fff;
+    color: var(--text-mid); padding: 6px 13px; border-radius: 20px; font-size: 12.5px;
+    font-weight: 500; cursor: pointer; transition: all .2s; white-space: nowrap;
+  }
+  .chip.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+  .icon-grid {
+    flex: 1; overflow-y: auto; padding: 6px 12px 24px;
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; align-content: start;
+  }
+  .icon-cell {
+    aspect-ratio: 1; border: 1.5px solid var(--border); border-radius: 12px;
+    background: #fff; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+    padding: 6px 4px; transition: all .15s;
+  }
+  .icon-cell:active { transform: scale(.93); background: var(--navy-soft); border-color: var(--navy); }
+  .icon-cell .mdi { font-size: 26px; color: var(--navy); }
+  .icon-cell .ic-name { font-size: 10px; color: var(--text-light); text-align: center; line-height: 1.2; word-break: break-all; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .icon-empty { grid-column: 1 / -1; text-align: center; color: var(--text-faint); padding: 40px 0; font-size: 13px; }
+  .icon-empty .mdi { font-size: 40px; display: block; margin-bottom: 8px; }
+
+  /* ===== Toast ===== */
+  #toast-container {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+    z-index: 200; display: flex; flex-direction: column; gap: 8px; align-items: center;
+    width: 100%; max-width: 440px; padding: 0 16px; pointer-events: none;
+  }
+  .toast {
+    background: var(--navy-dark); color: #fff; padding: 12px 18px; border-radius: 12px;
+    font-size: 13.5px; box-shadow: var(--shadow-lg);
+    display: flex; align-items: center; gap: 9px; max-width: 100%;
+    animation: toastIn .3s ease; pointer-events: auto;
+  }
+  .toast .mdi { font-size: 18px; flex-shrink: 0; }
+  .toast.success { background: var(--emerald); }
+  .toast.error { background: var(--red); }
+  .toast.info { background: var(--navy); }
+  .toast.leaving { animation: toastOut .3s ease forwards; }
+  @keyframes toastIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes toastOut { to { opacity: 0; transform: translateY(20px); } }
+
+  /* ===== Loading ===== */
+  .spinner {
+    width: 18px; height: 18px; border: 2.5px solid rgba(255,255,255,.35);
+    border-top-color: #fff; border-radius: 50%;
+    animation: spin .7s linear infinite;
+  }
+  .spinner.dark { border-color: rgba(30,58,95,.2); border-top-color: var(--navy); }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading-center { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 60px 0; color: var(--text-light); gap: 12px; font-size: 13px; }
+  .loading-center .spinner { width: 28px; height: 28px; }
+
+  /* ===== Skeleton ===== */
+  .skeleton { background: linear-gradient(90deg, #eef0f4 25%, #f7f8fb 37%, #eef0f4 63%); background-size: 400% 100%; animation: shimmer 1.4s infinite; border-radius: var(--radius); }
+  @keyframes shimmer { 0% { background-position: 100% 0; } 100% { background-position: -100% 0; } }
+  .sk-card { height: 130px; margin-bottom: 12px; }
+
+  .editor-header-name { font-size: 15px; font-weight: 700; }
+  .progress-ring-mini { font-size: 11px; font-weight: 700; color: var(--emerald); }
+
+  .fab-spacer { height: 70px; }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ============ PIN LOGIN VIEW ============ -->
+  <section id="view-pin" class="view active">
+    <div class="pin-card">
+      <div class="pin-icon-wrap"><span class="mdi mdi-lock"></span></div>
+      <h1>管理后台</h1>
+      <p>请输入管理密码以继续</p>
+      <div class="pin-dots" id="pin-dots">
+        <div class="pin-dot"></div><div class="pin-dot"></div>
+        <div class="pin-dot"></div><div class="pin-dot"></div>
+        <div class="pin-dot"></div><div class="pin-dot"></div>
+      </div>
+      <input type="tel" id="pin-input" inputmode="numeric" maxlength="6" autocomplete="off">
+      <div class="pin-pad" id="pin-pad"></div>
+      <p class="pin-hint">默认密码 8888</p>
+    </div>
+  </section>
+
+  <!-- ============ PROJECT LIST VIEW ============ -->
+  <section id="view-list" class="view">
+    <div class="header">
+      <span class="mdi mdi-home-outline"></span>
+      <span class="title">装修管理后台</span>
+      <button class="header-btn" id="btn-logout" title="退出登录"><span class="mdi mdi-logout"></span></button>
+    </div>
+    <div class="content">
+      <div class="section-title"><span class="mdi mdi-folder-multiple"></span>项目列表</div>
+      <div id="project-list"></div>
+      <button class="btn btn-amber btn-block" id="btn-new-project" style="margin-top:6px;">
+        <span class="mdi mdi-plus"></span> 新建项目
+      </button>
+    </div>
+  </section>
+
+  <!-- ============ PROJECT EDITOR VIEW ============ -->
+  <section id="view-editor" class="view">
+    <div class="header">
+      <button class="header-btn" id="btn-back"><span class="mdi mdi-arrow-left"></span></button>
+      <span class="title editor-header-name" id="editor-title">项目编辑</span>
+      <button class="header-btn" id="btn-customer-preview" title="客户预览"><span class="mdi mdi-eye-outline"></span></button>
+    </div>
+    <div class="content" id="editor-content">
+      <!-- Project info -->
+      <div class="section-title"><span class="mdi mdi-information-outline"></span>项目信息</div>
+      <div class="card">
+        <div class="field">
+          <label>项目名称 <span class="req">*</span></label>
+          <input type="text" class="input" id="ed-name" placeholder="如：张先生家全屋装修">
+        </div>
+        <div class="input-row">
+          <div class="field">
+            <label>开工日期</label>
+            <input type="date" class="input" id="ed-start">
+          </div>
+          <div class="field">
+            <label>竣工日期</label>
+            <input type="date" class="input" id="ed-finish">
+          </div>
+        </div>
+        <div class="field">
+          <label>管理密码 (PIN)</label>
+          <input type="text" class="input" id="ed-pin" inputmode="numeric" maxlength="6" placeholder="客户查看时使用的密码">
+        </div>
+        <button class="btn btn-primary btn-block" id="btn-save-project">
+          <span class="mdi mdi-content-save-outline"></span> 保存项目信息
+        </button>
+      </div>
+
+      <!-- Tasks -->
+      <div class="section-title"><span class="mdi mdi-format-list-checks"></span>任务管理 <span id="task-count-tag" style="margin-left:auto;font-weight:500;color:var(--text-faint);text-transform:none;letter-spacing:0;"></span></div>
+      <div id="task-list"></div>
+
+      <!-- Add task -->
+      <div class="section-title"><span class="mdi mdi-plus-circle-outline"></span>添加任务</div>
+      <div class="add-task-form">
+        <div class="field">
+          <label>任务名称</label>
+          <input type="text" class="input" id="add-name" placeholder="如：水电开槽">
+        </div>
+        <div class="field">
+          <label>图标</label>
+          <div class="input-icon-btn" id="add-icon-btn">
+            <div class="icon-preview"><span class="mdi mdi-wrench" id="add-icon-preview"></span></div>
+            <span class="icon-text" id="add-icon-text">选择图标</span>
+            <span class="mdi mdi-chevron-right chev"></span>
+          </div>
+        </div>
+        <div class="input-row">
+          <div class="field">
+            <label>开始天数</label>
+            <input type="number" class="input" id="add-start" min="1" value="1" placeholder="第几天开始">
+          </div>
+          <div class="field">
+            <label>工期(天)</label>
+            <input type="number" class="input" id="add-dur" min="1" value="1" placeholder="持续天数">
+          </div>
+        </div>
+        <div class="field">
+          <label>施工人员</label>
+          <input type="text" class="input" id="add-labor" placeholder="如：2名水电工">
+        </div>
+        <div class="field">
+          <label>备注</label>
+          <textarea class="textarea" id="add-note" placeholder="补充说明（可选）"></textarea>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-ghost" id="btn-add-clear"><span class="mdi mdi-close"></span> 清空</button>
+          <button class="btn btn-amber" id="btn-add-task"><span class="mdi mdi-plus"></span> 添加任务</button>
+        </div>
+      </div>
+
+      <!-- Share link -->
+      <div class="section-title"><span class="mdi mdi-share-variant-outline"></span>客户分享链接</div>
+      <div class="share-box">
+        <button class="btn btn-outline btn-block" id="btn-gen-share">
+          <span class="mdi mdi-link-variant"></span> 生成客户查看链接
+        </button>
+        <div class="share-url" id="share-url-box" style="display:none;">
+          <span class="mdi mdi-link-lock" style="color:var(--navy);font-size:18px;"></span>
+          <span class="url-text" id="share-url-text"></span>
+          <button class="btn-icon" id="btn-copy-share" style="width:34px;height:34px;"><span class="mdi mdi-content-copy"></span></button>
+        </div>
+        <p class="share-desc">
+          <span class="mdi mdi-information-outline"></span>
+          将此链接发给客户，客户输入项目密码即可查看施工进度并勾选已完成任务。
+        </p>
+        <div class="share-pin-hint">
+          <span class="mdi mdi-key-outline"></span>
+          当前项目密码：<strong id="share-pin-display">8888</strong>
+        </div>
+      </div>
+      <div class="fab-spacer"></div>
+    </div>
+  </section>
+
+</div>
+
+<!-- ============ ICON PICKER MODAL ============ -->
+<div class="modal-overlay" id="icon-modal">
+  <div class="modal-sheet">
+    <div class="modal-head">
+      <div class="modal-grab"></div>
+      <h3>选择任务图标</h3>
+      <button class="modal-close" id="icon-modal-close"><span class="mdi mdi-close"></span></button>
+    </div>
+    <div class="icon-search-wrap">
+      <input type="text" class="icon-search" id="icon-search" placeholder="搜索图标名称…">
+    </div>
+    <div class="chip-row" id="icon-chips"></div>
+    <div class="icon-grid" id="icon-grid"></div>
+  </div>
+</div>
+
+<!-- ============ TOAST CONTAINER ============ -->
+<div id="toast-container"></div>
+
+<script>
+'use strict';
+
+/* ============================================================
+   STATE
+============================================================ */
+const ADMIN_PIN = '8888';
+const state = {
+  projects: [],
+  currentProject: null,
+  iconLibrary: [],
+  iconCategories: ['全部'],
+  iconFilter: '全部',
+  iconSearch: '',
+  iconPickerCb: null,
+  editingTaskId: null,
+  addIcon: 'wrench',
+  pinBuffer: '',
+  loading: {}
+};
+
+/* ============================================================
+   DOM HELPERS
+============================================================ */
+const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+
+function el(tag, attrs = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const k in attrs) {
+    if (k === 'class') node.className = attrs[k];
+    else if (k === 'html') node.innerHTML = attrs[k];
+    else if (k.startsWith('on') && typeof attrs[k] === 'function') node.addEventListener(k.slice(2), attrs[k]);
+    else if (attrs[k] != null) node.setAttribute(k, attrs[k]);
+  }
+  for (const c of children) {
+    if (c == null) continue;
+    node.appendChild(typeof c === 'string' ? document.createTextNode(c) : c);
+  }
+  return node;
+}
+
+/* ============================================================
+   VIEW SWITCHING
+============================================================ */
+function showView(name) {
+  $$('.view').forEach(v => v.classList.remove('active'));
+  const view = $('#view-' + name);
+  if (view) view.classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+/* ============================================================
+   API HELPERS
+============================================================ */
+async function api(method, url, body) {
+  const opts = { method, headers: { 'Content-Type': 'application/json' } };
+  if (body !== undefined) opts.body = JSON.stringify(body);
+  let res;
+  try {
+    res = await fetch(url, opts);
+  } catch (e) {
+    throw new Error('网络连接失败，请检查服务是否运行');
+  }
+  let data = null;
+  const text = await res.text();
+  if (text) {
+    try { data = JSON.parse(text); } catch (e) { data = { raw: text }; }
+  }
+  if (!res.ok) {
+    const msg = (data && data.error) || `请求失败 (${res.status})`;
+    throw new Error(msg);
+  }
+  return data;
+}
+const apiGet = (u) => api('GET', u);
+const apiPost = (u, b) => api('POST', u, b);
+const apiPut = (u, b) => api('PUT', u, b);
+const apiDelete = (u) => api('DELETE', u);
+
+/* ============================================================
+   TOAST
+============================================================ */
+function toast(msg, type = 'info', duration = 2200) {
+  const icons = { success: 'check-circle', error: 'alert-circle', info: 'information' };
+  const t = el('div', { class: `toast ${type}` },
+    el('span', { class: `mdi mdi-${icons[type] || 'information'}` }),
+    el('span', { class: 'toast-msg' }, msg)
+  );
+  $('#toast-container').appendChild(t);
+  setTimeout(() => {
+    t.classList.add('leaving');
+    setTimeout(() => t.remove(), 300);
+  }, duration);
+}
+
+/* ============================================================
+   FORMATTERS
+============================================================ */
+function formatDate(s) {
+  if (!s) return '—';
+  const d = new Date(s);
+  if (isNaN(d)) return s;
+  const p = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
+function formatDateTime(s) {
+  if (!s) return '—';
+  const d = new Date(s);
+  if (isNaN(d)) return s;
+  const p = (n) => String(n).padStart(2, '0');
+  return `${d.getMonth() + 1}月${d.getDate()}日 ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+function relTime(s) {
+  if (!s) return '—';
+  const diff = Date.now() - new Date(s).getTime();
+  const min = Math.floor(diff / 60000);
+  if (min < 1) return '刚刚';
+  if (min < 60) return `${min}分钟前`;
+  const hr = Math.floor(min / 60);
+  if (hr < 24) return `${hr}小时前`;
+  const day = Math.floor(hr / 24);
+  if (day < 30) return `${day}天前`;
+  return formatDate(s);
+}
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+/* ============================================================
+   PIN LOGIN
+============================================================ */
+function initPinPad() {
+  const pad = $('#pin-pad');
+  pad.innerHTML = '';
+  const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'clear', '0', 'del'];
+  keys.forEach(k => {
+    const btn = el('button', { class: 'pin-key' + (k === 'clear' || k === 'del' ? ' fn' : '') });
+    if (k === 'clear') { btn.innerHTML = '<span class="mdi mdi-close"></span>'; btn.title = '清空'; }
+    else if (k === 'del') { btn.innerHTML = '<span class="mdi mdi-backspace-outline"></span>'; btn.title = '删除'; }
+    else { btn.textContent = k; }
+    btn.addEventListener('click', () => handlePinKey(k));
+    pad.appendChild(btn);
+  });
+}
+
+function handlePinKey(k) {
+  if (k === 'clear') state.pinBuffer = '';
+  else if (k === 'del') state.pinBuffer = state.pinBuffer.slice(0, -1);
+  else if (state.pinBuffer.length < 6) state.pinBuffer += k;
+  renderPinDots();
+  if (state.pinBuffer.length === 4 || state.pinBuffer.length === 6) {
+    // auto-check on common lengths
+    setTimeout(checkPin, 120);
+  }
+}
+
+function renderPinDots(error = false) {
+  const dots = $$('#pin-dots .pin-dot');
+  dots.forEach((d, i) => {
+    d.classList.toggle('filled', i < state.pinBuffer.length);
+    d.classList.toggle('error', error);
+  });
+}
+
+function checkPin() {
+  if (state.pinBuffer === ADMIN_PIN) {
+    showView('list');
+    loadProjects();
+    state.pinBuffer = '';
+    renderPinDots();
+  } else if (state.pinBuffer.length >= 4) {
+    renderPinDots(true);
+    toast('密码错误，请重试', 'error');
+    setTimeout(() => { state.pinBuffer = ''; renderPinDots(); }, 500);
+  }
+}
+
+// Allow typing on the hidden input as a fallback
+$('#pin-input').addEventListener('input', (e) => {
+  state.pinBuffer = e.target.value.replace(/\D/g, '').slice(0, 6);
+  renderPinDots();
+  if (state.pinBuffer.length >= 4) setTimeout(checkPin, 120);
+});
+
+/* ============================================================
+   PROJECT LIST
+============================================================ */
+async function loadProjects() {
+  const listEl = $('#project-list');
+  listEl.innerHTML = '';
+  // skeletons
+  for (let i = 0; i < 3; i++) {
+    const sk = el('div', { class: 'skeleton sk-card' });
+    listEl.appendChild(sk);
+  }
+  try {
+    const data = await apiGet('/api/projects');
+    state.projects = Array.isArray(data) ? data : [];
+    renderProjectList();
+  } catch (e) {
+    listEl.innerHTML = '';
+    listEl.appendChild(renderErrorState(e.message, loadProjects));
+  }
+}
+
+function renderProjectList() {
+  const listEl = $('#project-list');
+  listEl.innerHTML = '';
+  if (state.projects.length === 0) {
+    listEl.appendChild(el('div', { class: 'empty-state' },
+      el('span', { class: 'mdi mdi-folder-open-outline' }),
+      el('h3', {}, '还没有项目'),
+      el('p', {}, '点击下方按钮创建第一个装修项目')
+    ));
+    return;
+  }
+  state.projects.forEach((p, idx) => {
+    const total = p.taskCount || 0;
+    const done = p.doneCount || 0;
+    const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+    const card = el('div', { class: 'project-card', style: `animation-delay:${idx * 0.05}s` });
+    const body = el('div', { class: 'pc-body', onclick: () => openEditor(p.id) });
+    body.appendChild(el('div', { class: 'pc-top' },
+      el('div', { class: 'pc-badge' }, el('span', { class: 'mdi mdi-home' })),
+      el('div', { class: 'pc-main' },
+        el('div', { class: 'pc-name' }, p.name || '未命名项目'),
+        el('div', { class: 'pc-meta' },
+          el('span', {}, el('span', { class: 'mdi mdi-calendar-start' }), `${formatDate(p.startDate)} ~ ${formatDate(p.finishDate)}`),
+          el('span', {}, el('span', { class: 'mdi mdi-clock-outline' }), relTime(p.updatedAt))
+        )
+      )
+    ));
+    const prog = el('div', { class: 'pc-progress' });
+    prog.appendChild(el('div', { class: 'pc-progress-top' },
+      el('span', {}, `${done} / ${total} 项完成`),
+      el('span', { class: 'pc-progress-pct' }, `${pct}%`)
+    ));
+    const bar = el('div', { class: 'pc-progress-bar' }, el('div', { class: 'pc-progress-fill', style: `width:${pct}%` }));
+    prog.appendChild(bar);
+    body.appendChild(prog);
+    card.appendChild(body);
+    const actions = el('div', { class: 'pc-actions' },
+      el('button', { class: 'btn btn-ghost btn-sm', onclick: (e) => { e.stopPropagation(); openEditor(p.id); } },
+        el('span', { class: 'mdi mdi-pencil-outline' }), '编辑'),
+      el('button', { class: 'btn btn-danger btn-sm', onclick: (e) => { e.stopPropagation(); confirmDeleteProject(p); } },
+        el('span', { class: 'mdi mdi-trash-can-outline' }), '删除')
+    );
+    card.appendChild(actions);
+    listEl.appendChild(card);
+  });
+}
+
+function renderErrorState(msg, retry) {
+  return el('div', { class: 'empty-state' },
+    el('span', { class: 'mdi mdi-alert-circle-outline', style: 'color:var(--red);' }),
+    el('h3', {}, '加载失败'),
+    el('p', { style: 'margin-bottom:14px;' }, msg),
+    el('button', { class: 'btn btn-primary btn-sm', onclick: retry }, el('span', { class: 'mdi mdi-refresh' }), ' 重试')
+  );
+}
+
+/* ---- New project ---- */
+async function createProject() {
+  const btn = $('#btn-new-project');
+  btn.disabled = true;
+  const orig = btn.innerHTML;
+  btn.innerHTML = '<span class="spinner"></span> 创建中…';
+  try {
+    const today = new Date().toISOString().slice(0, 10);
+    const finish = new Date(Date.now() + 45 * 86400000).toISOString().slice(0, 10);
+    const project = await apiPost('/api/project', {
+      name: '新建项目 ' + new Date().toLocaleDateString('zh-CN'),
+      startDate: today,
+      finishDate: finish,
+      pin: ADMIN_PIN,
+      tasks: []
+    });
+    toast('项目已创建', 'success');
+    await loadProjects();
+    openEditor(project.id);
+  } catch (e) {
+    toast(e.message, 'error');
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = orig;
+  }
+}
+
+function confirmDeleteProject(p) {
+  if (!confirm(`确定删除项目「${p.name}」吗？\n此操作不可恢复，所有任务数据将丢失。`)) return;
+  deleteProject(p.id, p.name);
+}
+
+async function deleteProject(id, name) {
+  try {
+    await apiDelete('/api/project/' + id);
+    toast(`已删除「${name}」`, 'success');
+    state.projects = state.projects.filter(x => x.id !== id);
+    renderProjectList();
+  } catch (e) {
+    toast(e.message, 'error');
+  }
+}
+
+/* ============================================================
+   PROJECT EDITOR
+============================================================ */
+async function openEditor(id) {
+  showView('editor');
+  const content = $('#editor-content');
+  content.style.opacity = '0.4';
+  $('#editor-title').textContent = '加载中…';
+  $('#task-list').innerHTML = '<div class="loading-center"><div class="spinner dark"></div>加载项目中…</div>';
+  try {
+    const project = await apiGet('/api/project/' + id);
+    state.currentProject = project;
+    state.editingTaskId = null;
+    renderEditor();
+  } catch (e) {
+    $('#task-list').innerHTML = '';
+    toast(e.message, 'error');
+    $('#editor-title').textContent = '加载失败';
+  } finally {
+    content.style.opacity = '1';
+  }
+}
+
+function renderEditor() {
+  const p = state.currentProject;
+  if (!p) return;
+  $('#editor-title').textContent = p.name || '项目编辑';
+  $('#ed-name').value = p.name || '';
+  $('#ed-start').value = p.startDate || '';
+  $('#ed-finish').value = p.finishDate || '';
+  $('#ed-pin').value = p.pin || '';
+  $('#share-url-box').style.display = 'none';
+  renderTasks();
+}
+
+/* ---- Save project info ---- */
+async function saveProjectInfo() {
+  const p = state.currentProject;
+  if (!p) return;
+  const name = $('#ed-name').value.trim();
+  if (!name) { toast('请填写项目名称', 'error'); return; }
+  const btn = $('#btn-save-project');
+  btn.disabled = true;
+  const orig = btn.innerHTML;
+  btn.innerHTML = '<span class="spinner"></span> 保存中…';
+  try {
+    const updated = await apiPut('/api/project/' + p.id, {
+      name,
+      startDate: $('#ed-start').value,
+      finishDate: $('#ed-finish').value,
+      pin: $('#ed-pin').value.trim() || ADMIN_PIN
+    });
+    state.currentProject = { ...state.currentProject, ...updated };
+    $('#editor-title').textContent = name;
+    toast('项目信息已保存', 'success');
+    // refresh list summary in background
+    loadProjectsSilent();
+  } catch (e) {
+    toast(e.message, 'error');
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = orig;
+  }
+}
+
+async function loadProjectsSilent() {
+  try { state.projects = await apiGet('/api/projects'); } catch (e) {}
+}
+
+/* ============================================================
+   TASK MANAGEMENT
+============================================================ */
+function sortedTasks() {
+  const p = state.currentProject;
+  if (!p || !p.tasks) return [];
+  return [...p.tasks].sort((a, b) => (Number(a.start) || 0) - (Number(b.start) || 0));
+}
+
+function renderTasks() {
+  const wrap = $('#task-list');
+  wrap.innerHTML = '';
+  const tasks = sortedTasks();
+  const total = tasks.length;
+  const done = tasks.filter(t => t.done).length;
+  $('#task-count-tag').textContent = total ? `${done}/${total} 完成` : '';
+
+  if (total === 0) {
+    wrap.appendChild(el('div', { class: 'empty-state' },
+      el('span', { class: 'mdi mdi-clipboard-list-outline' }),
+      el('h3', {}, '暂无任务'),
+      el('p', {}, '在下方添加施工任务，按开始天数自动排序')
+    ));
+    return;
+  }
+
+  tasks.forEach((t, idx) => {
+    wrap.appendChild(renderTaskCard(t, idx, tasks));
+  });
+}
+
+function renderTaskCard(t, idx, sortedList) {
+  const card = el('div', { class: 'task-card' + (t.done ? ' done' : ''), 'data-id': t.id });
+
+  if (state.editingTaskId === t.id) {
+    card.appendChild(renderTaskEdit(t, idx, sortedList));
+    return card;
+  }
+
+  const body = el('div', { class: 'tc-body', onclick: () => { state.editingTaskId = t.id; renderTasks(); } });
+  const top = el('div', { class: 'tc-top' });
+  top.appendChild(el('div', { class: 'tc-icon' }, el('span', { class: `mdi mdi-${t.icon || 'wrench'}` })));
+  const main = el('div', { class: 'tc-main' },
+    el('div', { class: 'tc-name' }, t.name || '未命名任务'),
+    el('div', { class: 'tc-meta' },
+      el('span', { class: 'day-pill' }, el('span', { class: 'mdi mdi-calendar' }), `第${t.start}天`),
+      el('span', {}, el('span', { class: 'mdi mdi-timer-sand' }), `${t.dur}天`),
+      el('span', {}, el('span', { class: 'mdi mdi-account-hard-hat' }), t.labor || '—')
+    )
+  );
+  if (t.note) {
+    main.appendChild(el('div', { class: 'tc-note' },
+      el('span', { class: 'mdi mdi-note-text' }), t.note
+    ));
+  }
+  top.appendChild(main);
+  top.appendChild(el('div', {
+    class: 'tc-check' + (t.done ? ' checked' : ''),
+    onclick: (e) => { e.stopPropagation(); toggleTask(t); }
+  }, el('span', { class: 'mdi mdi-check' })));
+  body.appendChild(top);
+  card.appendChild(body);
+  return card;
+}
+
+function renderTaskEdit(t, idx, sortedList) {
+  const wrap = el('div', { class: 'tc-edit' });
+  wrap.appendChild(el('div', { class: 'field' },
+    el('label', {}, '任务名称'),
+    el('input', { class: 'input', id: `te-name-${t.id}`, value: t.name || '' })
+  ));
+  // icon picker button
+  wrap.appendChild(el('div', { class: 'field' },
+    el('label', {}, '图标'),
+    el('div', { class: 'input-icon-btn', onclick: () => openIconPicker(t.icon, (ic) => {
+      $('#te-icon-prev-' + t.id).className = 'mdi mdi-' + ic;
+      $('#te-icon-' + t.id).value = ic;
+    }) },
+      el('div', { class: 'icon-preview' }, el('span', { class: `mdi mdi-${t.icon || 'wrench'}`, id: `te-icon-prev-${t.id}` })),
+      el('span', { class: 'icon-text', id: `te-icon-text-${t.id}` }, iconLabel(t.icon)),
+      el('span', { class: 'mdi mdi-chevron-right chev' })
+    ),
+    el('input', { type: 'hidden', id: `te-icon-${t.id}`, value: t.icon || 'wrench' })
+  ));
+  wrap.appendChild(el('div', { class: 'input-row' },
+    el('div', { class: 'field' },
+      el('label', {}, '开始天数'),
+      el('input', { class: 'input', type: 'number', min: '1', id: `te-start-${t.id}`, value: t.start || 1 })
+    ),
+    el('div', { class: 'field' },
+      el('label', {}, '工期(天)'),
+      el('input', { class: 'input', type: 'number', min: '1', id: `te-dur-${t.id}`, value: t.dur || 1 })
+    )
+  ));
+  wrap.appendChild(el('div', { class: 'field' },
+    el('label', {}, '施工人员'),
+    el('input', { class: 'input', id: `te-labor-${t.id}`, value: t.labor || '' })
+  ));
+  wrap.appendChild(el('div', { class: 'field' },
+    el('label', {}, '备注'),
+    el('textarea', { class: 'textarea', id: `te-note-${t.id}` }, t.note || '')
+  ));
+  // done toggle
+  wrap.appendChild(el('div', { class: 'field' },
+    el('label', { style: 'display:flex;align-items:center;gap:8px;cursor:pointer;' },
+      (() => {
+        const cb = el('input', { type: 'checkbox', id: `te-done-${t.id}`, style: 'width:18px;height:18px;accent-color:var(--emerald);' });
+        cb.checked = !!t.done;
+        return cb;
+      })(),
+      (() => { const s = document.createElement('span'); s.textContent = '标记为已完成'; s.style.fontWeight='500'; s.style.color='var(--text)'; return s; })()
+    )
+  ));
+  // actions: move up / down / save / cancel / delete
+  wrap.appendChild(el('div', { class: 'tc-edit-actions' },
+    el('button', { class: 'btn btn-ghost btn-sm', disabled: idx === 0, onclick: () => moveTask(t.id, -1) },
+      el('span', { class: 'mdi mdi-arrow-up' })),
+    el('button', { class: 'btn btn-ghost btn-sm', disabled: idx === sortedList.length - 1, onclick: () => moveTask(t.id, 1) },
+      el('span', { class: 'mdi mdi-arrow-down' })),
+    el('button', { class: 'btn btn-primary btn-sm', onclick: () => saveTaskEdit(t) },
+      el('span', { class: 'mdi mdi-content-save-outline' }), '保存'),
+    el('button', { class: 'btn btn-outline btn-sm', onclick: () => { state.editingTaskId = null; renderTasks(); } },
+      el('span', { class: 'mdi mdi-close' }))
+  ));
+  wrap.appendChild(el('div', { style: 'margin-top:8px;' },
+    el('button', { class: 'btn btn-danger btn-sm btn-block', onclick: () => confirmDeleteTask(t) },
+      el('span', { class: 'mdi mdi-trash-can-outline' }), '删除此任务')
+  ));
+  return wrap;
+}
+
+function iconLabel(iconName) {
+  const found = state.iconLibrary.find(i => i.icon === iconName);
+  return found ? found.name : (iconName || '选择图标');
+}
+
+/* ---- Toggle done ---- */
+async function toggleTask(t) {
+  const p = state.currentProject;
+  try {
+    const updated = await apiPut(`/api/project/${p.id}/task/${t.id}`, { done: !t.done });
+    Object.assign(t, updated);
+    renderTasks();
+    toast(t.done ? '已标记完成' : '已取消完成', 'success', 1400);
+    loadProjectsSilent();
+  } catch (e) {
+    toast(e.message, 'error');
+  }
+}
+
+/* ---- Save task edit ---- */
+async function saveTaskEdit(t) {
+  const p = state.currentProject;
+  const id = t.id;
+  const name = $(`#te-name-${id}`).value.trim();
+  if (!name) { toast('请填写任务名称', 'error'); return; }
+  const payload = {
+    name,
+    icon: $(`#te-icon-${id}`).value || 'wrench',
+    start: Number($(`#te-start-${id}`).value) || 1,
+    dur: Number($(`#te-dur-${id}`).value) || 1,
+    labor: $(`#te-labor-${id}`).value.trim(),
+    note: $(`#te-note-${id}`).value.trim(),
+    done: $(`#te-done-${id}`).checked
+  };
+  try {
+    const updated = await apiPut(`/api/project/${p.id}/task/${id}`, payload);
+    Object.assign(t, updated);
+    state.editingTaskId = null;
+    renderTasks();
+    toast('任务已保存', 'success');
+    loadProjectsSilent();
+  } catch (e) {
+    toast(e.message, 'error');
+  }
+}
+
+/* ---- Delete task ---- */
+function confirmDeleteTask(t) {
+  if (!confirm(`确定删除任务「${t.name}」吗？`)) return;
+  deleteTask(t.id, t.name);
+}
+async function deleteTask(id, name) {
+  const p = state.currentProject;
+  try {
+    await apiDelete(`/api/project/${p.id}/task/${id}`);
+    p.tasks = p.tasks.filter(x => x.id !== id);
+    state.editingTaskId = null;
+    renderTasks();
+    toast(`已删除「${name}」`, 'success');
+    loadProjectsSilent();
+  } catch (e) {
+    toast(e.message, 'error');
+  }
+}
+
+/* ---- Reorder ---- */
+async function moveTask(taskId, dir) {
+  const p = state.currentProject;
+  if (!p || !p.tasks) return;
+  // operate on sorted order for intuitive UX, then persist that order
+  const sorted = sortedTasks();
+  const idx = sorted.findIndex(t => t.id === taskId);
+  const newIdx = idx + dir;
+  if (newIdx < 0 || newIdx >= sorted.length) return;
+  // swap
+  [sorted[idx], sorted[newIdx]] = [sorted[newIdx], sorted[idx]];
+  const taskIds = sorted.map(t => t.id);
+  // optimistically re-render using sorted array with custom order: we keep p.tasks in new order
+  p.tasks = sorted;
+  // also adjust start day so the visual sort matches? Keep start as-is; reorder endpoint persists order.
+  renderTasks();
+  try {
+    await apiPut(`/api/project/${p.id}/reorder`, { taskIds });
+    toast('顺序已更新', 'success', 1200);
+  } catch (e) {
+    toast(e.message, 'error');
+    // reload to restore server truth
+    openEditor(p.id);
+  }
+}
+
+/* ---- Add task ---- */
+function clearAddForm() {
+  $('#add-name').value = '';
+  $('#add-start').value = '1';
+  $('#add-dur').value = '1';
+  $('#add-labor').value = '';
+  $('#add-note').value = '';
+  state.addIcon = 'wrench';
+  $('#add-icon-preview').className = 'mdi mdi-wrench';
+  $('#add-icon-text').textContent = '选择图标';
+}
+
+async function addTask() {
+  const p = state.currentProject;
+  if (!p) return;
+  const name = $('#add-name').value.trim();
+  if (!name) { toast('请填写任务名称', 'error'); return; }
+  const payload = {
+    name,
+    icon: state.addIcon || 'wrench',
+    start: Number($('#add-start').value) || 1,
+    dur: Number($('#add-dur').value) || 1,
+    labor: $('#add-labor').value.trim() || '1人',
+    note: $('#add-note').value.trim()
+  };
+  const btn = $('#btn-add-task');
+  btn.disabled = true;
+  const orig = btn.innerHTML;
+  btn.innerHTML = '<span class="spinner"></span> 添加中…';
+  try {
+    const task = await apiPost(`/api/project/${p.id}/task`, payload);
+    p.tasks.push(task);
+    clearAddForm();
+    renderTasks();
+    toast('任务已添加', 'success');
+    loadProjectsSilent();
+    // scroll to the new task
+    setTimeout(() => {
+      const node = $(`.task-card[data-id="${task.id}"]`);
+      if (node) node.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 100);
+  } catch (e) {
+    toast(e.message, 'error');
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = orig;
+  }
+}
+
+/* ============================================================
+   SHARE LINK
+============================================================ */
+function generateShareLink() {
+  const p = state.currentProject;
+  if (!p) return;
+  const url = window.location.origin + '/c/' + p.id;
+  $('#share-url-text').textContent = url;
+  $('#share-url-box').style.display = 'flex';
+  $('#share-pin-display').textContent = p.pin || '8888';
+  toast('链接已生成', 'success', 1400);
+}
+
+async function copyShareLink() {
+  const text = $('#share-url-text').textContent;
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+    } else {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+    }
+    toast('链接已复制到剪贴板', 'success');
+  } catch (e) {
+    toast('复制失败，请手动长按链接复制', 'error');
+  }
+}
+
+function openCustomerPreview() {
+  const p = state.currentProject;
+  if (!p) return;
+  window.open(window.location.origin + '/c/' + p.id, '_blank');
+}
+
+/* ============================================================
+   ICON PICKER
+============================================================ */
+async function loadIcons() {
+  if (state.iconLibrary.length) return;
+  try {
+    const data = await apiGet('/api/icons');
+    state.iconLibrary = Array.isArray(data) ? data : [];
+    const cats = ['全部'];
+    state.iconLibrary.forEach(i => { if (i.category && !cats.includes(i.category)) cats.push(i.category); });
+    state.iconCategories = cats;
+  } catch (e) {
+    state.iconLibrary = [];
+    state.iconCategories = ['全部'];
+  }
+}
+
+function openIconPicker(currentIcon, callback) {
+  state.iconPickerCb = callback;
+  $('#icon-search').value = '';
+  state.iconSearch = '';
+  state.iconFilter = '全部';
+  $('#icon-modal').classList.add('active');
+  document.body.style.overflow = 'hidden';
+  loadIcons().then(() => {
+    renderIconChips();
+    renderIconGrid();
+  });
+}
+
+function closeIconPicker() {
+  $('#icon-modal').classList.remove('active');
+  document.body.style.overflow = '';
+  state.iconPickerCb = null;
+}
+
+function renderIconChips() {
+  const wrap = $('#icon-chips');
+  wrap.innerHTML = '';
+  state.iconCategories.forEach(cat => {
+    const chip = el('div', {
+      class: 'chip' + (state.iconFilter === cat ? ' active' : ''),
+      onclick: () => { state.iconFilter = cat; renderIconChips(); renderIconGrid(); }
+    }, cat);
+    wrap.appendChild(chip);
+  });
+}
+
+function renderIconGrid() {
+  const grid = $('#icon-grid');
+  grid.innerHTML = '';
+  const q = state.iconSearch.trim().toLowerCase();
+  const filtered = state.iconLibrary.filter(i => {
+    const matchCat = state.iconFilter === '全部' || i.category === state.iconFilter;
+    const matchQ = !q || (i.name || '').toLowerCase().includes(q) || (i.icon || '').toLowerCase().includes(q);
+    return matchCat && matchQ;
+  });
+  if (filtered.length === 0) {
+    grid.appendChild(el('div', { class: 'icon-empty' },
+      el('span', { class: 'mdi mdi-magnify' }), '未找到匹配的图标'));
+    return;
+  }
+  filtered.forEach(i => {
+    const cell = el('div', {
+      class: 'icon-cell',
+      onclick: () => {
+        if (state.iconPickerCb) state.iconPickerCb(i.icon);
+        closeIconPicker();
+      }
+    },
+      el('span', { class: `mdi mdi-${i.icon}` }),
+      el('span', { class: 'ic-name' }, i.name)
+    );
+    grid.appendChild(cell);
+  });
+}
+
+/* ============================================================
+   EVENT BINDING
+============================================================ */
+function bindEvents() {
+  // PIN
+  initPinPad();
+  $('#pin-input').addEventListener('keydown', (e) => { if (e.key === 'Enter') checkPin(); });
+
+  // list
+  $('#btn-new-project').addEventListener('click', createProject);
+  $('#btn-logout').addEventListener('click', () => {
+    if (confirm('确定退出登录吗？')) {
+      state.pinBuffer = '';
+      renderPinDots();
+      showView('pin');
+    }
+  });
+
+  // editor
+  $('#btn-back').addEventListener('click', () => {
+    showView('list');
+    loadProjects();
+  });
+  $('#btn-save-project').addEventListener('click', saveProjectInfo);
+  $('#btn-customer-preview').addEventListener('click', openCustomerPreview);
+
+  // add task
+  $('#btn-add-task').addEventListener('click', addTask);
+  $('#btn-add-clear').addEventListener('click', clearAddForm);
+  $('#add-icon-btn').addEventListener('click', () => {
+    openIconPicker(state.addIcon, (ic) => {
+      state.addIcon = ic;
+      $('#add-icon-preview').className = 'mdi mdi-' + ic;
+      $('#add-icon-text').textContent = iconLabel(ic);
+    });
+  });
+
+  // share
+  $('#btn-gen-share').addEventListener('click', generateShareLink);
+  $('#btn-copy-share').addEventListener('click', copyShareLink);
+
+  // icon modal
+  $('#icon-modal-close').addEventListener('click', closeIconPicker);
+  $('#icon-modal').addEventListener('click', (e) => { if (e.target.id === 'icon-modal') closeIconPicker(); });
+  $('#icon-search').addEventListener('input', (e) => { state.iconSearch = e.target.value; renderIconGrid(); });
+
+  // ESC closes modal
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && $('#icon-modal').classList.contains('active')) closeIconPicker();
+  });
+}
+
+/* ============================================================
+   INIT
+============================================================ */
+(function init() {
+  bindEvents();
+  renderPinDots();
+  // Preload icons in background for snappy picker
+  loadIcons();
+})();
+</script>
+</body>
+</html>

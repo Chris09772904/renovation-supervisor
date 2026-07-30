@@ -1,0 +1,1481 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#1e3a5f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>客户进度监督</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/css/materialdesignicons.min.css">
+  <style>
+    :root {
+      --navy: #1e3a5f;
+      --navy-dark: #15293f;
+      --navy-deep: #0f1e2e;
+      --navy-light: #2a4d75;
+      --amber: #f59e0b;
+      --amber-light: #fbbf24;
+      --amber-bg: #fef3c7;
+      --amber-deep: #92400e;
+      --emerald: #059669;
+      --emerald-light: #10b981;
+      --emerald-bg: #d1fae5;
+      --red: #dc2626;
+      --red-bg: #fee2e2;
+      --slate: #64748b;
+      --slate-light: #94a3b8;
+      --slate-bg: #f1f5f9;
+      --bg: #e8ecf2;
+      --card: #ffffff;
+      --text: #1e293b;
+      --text-mute: #64748b;
+      --border: #e2e8f0;
+      --shadow-sm: 0 1px 2px rgba(30,58,95,0.06);
+      --shadow: 0 1px 3px rgba(30,58,95,0.08), 0 4px 14px rgba(30,58,95,0.06);
+      --shadow-lg: 0 8px 28px rgba(30,58,95,0.16);
+      --radius: 18px;
+      --radius-sm: 12px;
+      --radius-xs: 8px;
+      --tab-h: 62px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body { height: 100%; }
+
+    body {
+      font-family: 'Noto Sans SC', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background-color: var(--bg);
+      background-image: radial-gradient(circle, rgba(30,58,95,0.07) 1px, transparent 1px);
+      background-size: 20px 20px;
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      overscroll-behavior-y: none;
+    }
+
+    .app {
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      min-height: 100dvh;
+      background: var(--bg);
+      background-image: radial-gradient(circle, rgba(30,58,95,0.07) 1px, transparent 1px);
+      background-size: 20px 20px;
+      position: relative;
+      padding-bottom: calc(var(--tab-h) + var(--safe-bottom) + 12px);
+    }
+
+    /* ============ PIN Gate ============ */
+    #pin-gate {
+      position: fixed;
+      inset: 0;
+      z-index: 998;
+      background: linear-gradient(160deg, var(--navy-deep) 0%, var(--navy) 55%, var(--navy-dark) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .pin-card {
+      width: 100%;
+      max-width: 300px;
+      text-align: center;
+      animation: pinIn 0.4s cubic-bezier(0.32, 0.72, 0, 1);
+    }
+    @keyframes pinIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+    .pin-icon {
+      width: 60px;
+      height: 60px;
+      margin: 0 auto 16px;
+      background: var(--amber);
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 20px rgba(245, 158, 11, 0.35);
+    }
+    .pin-icon .mdi { font-size: 30px; color: #fff; }
+    .pin-title { font-size: 19px; font-weight: 900; color: #fff; margin-bottom: 4px; }
+    .pin-sub { font-size: 13px; color: rgba(255, 255, 255, 0.5); margin-bottom: 22px; }
+    .pin-dots { display: flex; gap: 14px; justify-content: center; margin-bottom: 12px; }
+    .pin-dots span {
+      width: 14px; height: 14px; border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      transition: all 0.2s ease;
+    }
+    .pin-dots span.filled {
+      background: var(--amber);
+      border-color: var(--amber);
+      box-shadow: 0 0 8px rgba(245, 158, 11, 0.5);
+    }
+    .pin-err { font-size: 12px; color: var(--red); min-height: 16px; margin-bottom: 8px; }
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .kp {
+      height: 56px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      color: #fff;
+      font-size: 22px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+    .kp:active { background: rgba(255, 255, 255, 0.18); transform: scale(0.94); }
+    .kp .mdi { font-size: 20px; }
+    .kp.shake { animation: shake 0.4s ease; }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    /* ============ Loading ============ */
+    #loader {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      background: var(--bg);
+      background-image: radial-gradient(circle, rgba(30,58,95,0.07) 1px, transparent 1px);
+      background-size: 20px 20px;
+      transition: opacity .35s ease;
+    }
+    #loader.hide { opacity: 0; pointer-events: none; }
+    .spinner {
+      width: 46px; height: 46px;
+      border: 4px solid rgba(30,58,95,0.12);
+      border-top-color: var(--amber);
+      border-radius: 50%;
+      animation: spin .8s linear infinite;
+    }
+    #loader p { color: var(--text-mute); font-size: 14px; font-weight: 500; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ============ Error Screen ============ */
+    #error-screen {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      padding: 60px 32px;
+      text-align: center;
+      min-height: 70vh;
+    }
+    #error-screen .err-icon {
+      width: 72px; height: 72px;
+      border-radius: 50%;
+      background: var(--red-bg);
+      color: var(--red);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 38px;
+    }
+    #error-screen h2 { font-size: 19px; color: var(--navy); }
+    #error-screen p { color: var(--text-mute); font-size: 14px; max-width: 280px; }
+    #error-screen button {
+      margin-top: 8px;
+      padding: 11px 26px;
+      border: none;
+      border-radius: 999px;
+      background: var(--navy);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    /* ============ Header ============ */
+    .header {
+      position: relative;
+      background: linear-gradient(150deg, var(--navy-light) 0%, var(--navy) 45%, var(--navy-dark) 100%);
+      color: #fff;
+      padding: calc(18px + var(--safe-top)) 20px 22px;
+      overflow: hidden;
+    }
+    .header::before {
+      content: '';
+      position: absolute;
+      top: -60px; right: -50px;
+      width: 180px; height: 180px;
+      background: radial-gradient(circle, rgba(245,158,11,0.22), transparent 65%);
+      border-radius: 50%;
+    }
+    .header::after {
+      content: '';
+      position: absolute;
+      bottom: -80px; left: -40px;
+      width: 160px; height: 160px;
+      background: radial-gradient(circle, rgba(16,185,129,0.16), transparent 65%);
+      border-radius: 50%;
+    }
+    .header-top {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+    }
+    .header-info { flex: 1; min-width: 0; }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      color: var(--amber-light);
+      background: rgba(245,158,11,0.14);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    .eyebrow .mdi { font-size: 13px; }
+    .project-name {
+      font-size: 23px;
+      font-weight: 900;
+      line-height: 1.25;
+      letter-spacing: .3px;
+      word-break: break-word;
+      margin-bottom: 7px;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.18);
+    }
+    .date-range {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13px;
+      color: rgba(255,255,255,0.82);
+      font-weight: 500;
+    }
+    .date-range .mdi { font-size: 15px; color: var(--amber-light); }
+    .refresh-btn {
+      flex-shrink: 0;
+      width: 40px; height: 40px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(255,255,255,0.12);
+      color: #fff;
+      font-size: 20px;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+      transition: background .2s, transform .2s;
+    }
+    .refresh-btn:active { transform: scale(0.9); background: rgba(255,255,255,0.22); }
+    .refresh-btn.spinning .mdi { animation: spin .8s linear infinite; }
+
+    /* progress ring */
+    .ring-wrap {
+      position: relative;
+      z-index: 1;
+      width: 92px; height: 92px;
+      flex-shrink: 0;
+    }
+    .ring-wrap svg { transform: rotate(-90deg); display: block; }
+    .ring-bg { stroke: rgba(255,255,255,0.16); }
+    .ring-fg {
+      stroke: var(--amber);
+      stroke-linecap: round;
+      transition: stroke-dashoffset 1s cubic-bezier(.4,0,.2,1);
+      filter: drop-shadow(0 0 6px rgba(245,158,11,0.5));
+    }
+    .ring-text {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+    .ring-text .pct { font-size: 22px; font-weight: 900; color: #fff; }
+    .ring-text .lbl { font-size: 9.5px; color: rgba(255,255,255,0.65); margin-top: 3px; letter-spacing: .5px; }
+
+    /* stats bar */
+    .stats {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      margin-top: 18px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: var(--radius-sm);
+      backdrop-filter: blur(8px);
+      overflow: hidden;
+    }
+    .stat {
+      flex: 1;
+      padding: 11px 6px;
+      text-align: center;
+      position: relative;
+    }
+    .stat + .stat::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 22%; bottom: 22%;
+      width: 1px;
+      background: rgba(255,255,255,0.14);
+    }
+    .stat .mdi { font-size: 16px; display: block; margin-bottom: 3px; }
+    .stat .v { font-size: 17px; font-weight: 800; line-height: 1.1; }
+    .stat .v small { font-size: 12px; font-weight: 600; opacity: .7; }
+    .stat .t { font-size: 10.5px; color: rgba(255,255,255,0.62); margin-top: 2px; letter-spacing: .3px; }
+    .stat.s-day .mdi { color: var(--amber-light); }
+    .stat.s-done .mdi { color: var(--emerald-light); }
+    .stat.s-delay .mdi { color: #fca5a5; }
+    .stat.s-delay .v.has-delay { color: #fecaca; }
+
+    /* ============ Banner ============ */
+    .banner {
+      margin: 14px 16px 0;
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      animation: slideDown .35s ease;
+    }
+    .banner .mdi { font-size: 20px; }
+    .banner.ok { background: var(--emerald-bg); color: #065f46; border: 1px solid #a7f3d0; }
+    .banner.info { background: #dbeafe; color: #1e40af; border: 1px solid #bfdbfe; }
+    .banner.warn { background: var(--red-bg); color: #991b1b; border: 1px solid #fecaca; }
+    @keyframes slideDown { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* ============ Views ============ */
+    .view { display: none; padding: 16px; }
+    .view.active { display: block; animation: fadeIn .3s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* ============ Timeline ============ */
+    .timeline { position: relative; }
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 14px;
+      top: 18px;
+      bottom: 18px;
+      width: 2px;
+      background: linear-gradient(var(--border), var(--border));
+      z-index: 0;
+    }
+    .tl-item {
+      position: relative;
+      padding-left: 46px;
+      padding-bottom: 14px;
+      z-index: 1;
+    }
+    .tl-dot {
+      position: absolute;
+      left: 0;
+      top: 6px;
+      width: 30px; height: 30px;
+      border-radius: 50%;
+      z-index: 2;
+      display: flex; align-items: center; justify-content: center;
+      background: var(--card);
+      border: 2.5px solid var(--slate-light);
+      box-shadow: 0 0 0 4px var(--bg);
+      transition: all .3s;
+    }
+    .tl-dot .mdi { font-size: 16px; }
+    .tl-dot.done { background: var(--emerald); border-color: var(--emerald); color: #fff; }
+    .tl-dot.active { background: var(--amber); border-color: var(--amber); color: #fff; }
+    .tl-dot.active::after {
+      content: '';
+      position: absolute;
+      inset: -6px;
+      border-radius: 50%;
+      border: 2px solid var(--amber);
+      animation: ringPulse 1.8s ease-out infinite;
+    }
+    @keyframes ringPulse {
+      0% { transform: scale(0.8); opacity: 0.8; }
+      100% { transform: scale(1.7); opacity: 0; }
+    }
+    .tl-dot.delayed { background: var(--red); border-color: var(--red); color: #fff; }
+    .tl-dot.pending { background: var(--card); border-color: var(--slate-light); color: var(--slate-light); }
+
+    .tl-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 13px 14px;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      transition: transform .12s, box-shadow .2s;
+      border: 1px solid rgba(226,232,240,0.7);
+    }
+    .tl-card:active { transform: scale(0.985); }
+    .tl-card.toggling { opacity: 0.6; pointer-events: none; }
+    .tl-card-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 9px;
+    }
+    .tl-icon {
+      width: 38px; height: 38px;
+      border-radius: 11px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 21px;
+      flex-shrink: 0;
+    }
+    .tl-icon.done { background: var(--emerald-bg); color: var(--emerald); }
+    .tl-icon.active { background: var(--amber-bg); color: var(--amber-deep); }
+    .tl-icon.delayed { background: var(--red-bg); color: var(--red); }
+    .tl-icon.pending { background: var(--slate-bg); color: var(--slate); }
+    .tl-name {
+      flex: 1;
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--navy);
+      line-height: 1.3;
+      word-break: break-word;
+    }
+    .tl-name.struck { text-decoration: line-through; color: var(--slate); }
+    .badge {
+      flex-shrink: 0;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      letter-spacing: .3px;
+      white-space: nowrap;
+    }
+    .badge.done { background: var(--emerald-bg); color: #065f46; }
+    .badge.active { background: var(--amber-bg); color: var(--amber-deep); }
+    .badge.delayed { background: var(--red-bg); color: #991b1b; }
+    .badge.pending { background: var(--slate-bg); color: var(--slate); }
+
+    .tl-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 14px;
+      font-size: 12px;
+      color: var(--text-mute);
+    }
+    .tl-meta span { display: inline-flex; align-items: center; gap: 4px; }
+    .tl-meta .mdi { font-size: 14px; opacity: 0.8; }
+    .tl-note {
+      margin-top: 10px;
+      background: var(--amber-bg);
+      border-left: 3px solid var(--amber);
+      border-radius: 0 var(--radius-xs) var(--radius-xs) 0;
+      padding: 8px 11px;
+      font-size: 12.5px;
+      color: var(--amber-deep);
+      display: flex;
+      gap: 6px;
+      align-items: flex-start;
+      line-height: 1.45;
+    }
+    .tl-note .mdi { font-size: 15px; flex-shrink: 0; margin-top: 1px; }
+
+    /* today marker */
+    .tl-today {
+      position: relative;
+      z-index: 3;
+      margin: 4px 0 16px;
+      padding: 9px 14px 9px 46px;
+      background: linear-gradient(90deg, var(--amber), var(--amber-light));
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: .3px;
+      box-shadow: 0 4px 14px rgba(245,158,11,0.35);
+      border-radius: 0 var(--radius-xs) var(--radius-xs) 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .tl-today::before {
+      content: '';
+      position: absolute;
+      left: -46px; top: 0; bottom: 0;
+      width: 46px;
+      background: linear-gradient(90deg, var(--amber), var(--amber-light));
+    }
+
+    /* ============ Checklist ============ */
+    .cl-progress {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 14px 16px 15px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+    .cl-progress-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 9px;
+    }
+    .cl-progress-top .label { font-size: 13px; font-weight: 600; color: var(--text-mute); }
+    .cl-progress-top .num { font-size: 15px; font-weight: 800; color: var(--navy); }
+    .cl-progress-top .num b { color: var(--emerald); font-size: 18px; }
+    .cl-bar {
+      height: 9px;
+      background: var(--slate-bg);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .cl-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--emerald-light), var(--emerald));
+      border-radius: 999px;
+      transition: width .6s cubic-bezier(.4,0,.2,1);
+      position: relative;
+    }
+    .cl-bar-fill::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+      animation: shimmer 2s infinite;
+    }
+    @keyframes shimmer { to { transform: translateX(100%); } }
+
+    .cl-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 13px 14px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      transition: transform .12s, box-shadow .2s;
+      border: 1px solid rgba(226,232,240,0.6);
+    }
+    .cl-card:active { transform: scale(0.985); }
+    .cl-card.toggling { opacity: 0.6; pointer-events: none; }
+    .cl-card.done { background: #f8fdfb; }
+    .cl-icon {
+      width: 44px; height: 44px;
+      border-radius: 13px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 23px;
+      flex-shrink: 0;
+    }
+    .cl-icon.done { background: var(--emerald-bg); color: var(--emerald); }
+    .cl-icon.active { background: var(--amber-bg); color: var(--amber-deep); }
+    .cl-icon.delayed { background: var(--red-bg); color: var(--red); }
+    .cl-icon.pending { background: var(--slate-bg); color: var(--slate); }
+    .cl-body { flex: 1; min-width: 0; }
+    .cl-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--navy);
+      line-height: 1.3;
+      word-break: break-word;
+    }
+    .cl-name.struck { text-decoration: line-through; color: var(--slate); }
+    .cl-sub {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 3px 12px;
+      margin-top: 4px;
+      font-size: 11.5px;
+      color: var(--text-mute);
+    }
+    .cl-sub span { display: inline-flex; align-items: center; gap: 3px; }
+    .cl-sub .mdi { font-size: 13px; }
+    .cl-overdue {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      color: var(--red) !important;
+      font-weight: 700;
+    }
+    .cl-note {
+      margin-top: 7px;
+      background: var(--amber-bg);
+      border-left: 3px solid var(--amber);
+      border-radius: 0 var(--radius-xs) var(--radius-xs) 0;
+      padding: 6px 9px;
+      font-size: 11.5px;
+      color: var(--amber-deep);
+      display: flex;
+      gap: 5px;
+      line-height: 1.4;
+    }
+    .cl-note .mdi { font-size: 13px; flex-shrink: 0; margin-top: 1px; }
+
+    .checkbox {
+      flex-shrink: 0;
+      width: 30px; height: 30px;
+      border-radius: 9px;
+      border: 2.5px solid var(--slate-light);
+      display: flex; align-items: center; justify-content: center;
+      color: #fff;
+      transition: all .25s cubic-bezier(.4,0,.2,1);
+    }
+    .checkbox .mdi { font-size: 20px; opacity: 0; transform: scale(0.4); transition: all .25s cubic-bezier(.4,0,.2,1); }
+    .cl-card.done .checkbox { background: var(--emerald); border-color: var(--emerald); }
+    .cl-card.done .checkbox .mdi { opacity: 1; transform: scale(1); }
+
+    .empty {
+      text-align: center;
+      padding: 50px 20px;
+      color: var(--slate);
+    }
+    .empty .mdi { font-size: 46px; color: var(--slate-light); margin-bottom: 10px; }
+    .empty p { font-size: 14px; }
+
+    /* ============ Bottom Tab Bar ============ */
+    .tabbar {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      height: calc(var(--tab-h) + var(--safe-bottom));
+      padding-bottom: var(--safe-bottom);
+      background: rgba(255,255,255,0.92);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      z-index: 100;
+    }
+    .tab {
+      flex: 1;
+      border: none;
+      background: none;
+      font-family: inherit;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      color: var(--slate);
+      cursor: pointer;
+      transition: color .2s;
+      position: relative;
+      min-height: 44px;
+    }
+    .tab .mdi { font-size: 24px; transition: transform .2s; }
+    .tab span { font-size: 11px; font-weight: 600; letter-spacing: .5px; }
+    .tab.active { color: var(--navy); }
+    .tab.active .mdi { transform: translateY(-1px) scale(1.08); }
+    .tab.active::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      width: 26px; height: 3px;
+      border-radius: 0 0 999px 999px;
+      background: var(--amber);
+    }
+
+    /* ============ Sync status ============ */
+    .sync-status {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 6px 16px 2px;
+      font-size: 11px;
+      color: var(--slate-light);
+    }
+    .sync-status .dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--emerald);
+    }
+    .sync-status.syncing .dot { background: var(--amber); animation: blink 1s infinite; }
+    .sync-status.error .dot { background: var(--red); }
+    @keyframes blink { 50% { opacity: 0.3; } }
+
+    /* ============ Toast ============ */
+    #toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(var(--tab-h) + var(--safe-bottom) + 20px);
+      transform: translateX(-50%) translateY(20px);
+      background: var(--navy-deep);
+      color: #fff;
+      padding: 11px 20px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 600;
+      box-shadow: var(--shadow-lg);
+      z-index: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: all .3s cubic-bezier(.4,0,.2,1);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      max-width: 90%;
+      white-space: nowrap;
+    }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    #toast.error { background: var(--red); }
+    #toast .mdi { font-size: 17px; }
+
+    /* ============ Confetti ============ */
+    #confetti {
+      position: fixed;
+      inset: 0;
+      z-index: 800;
+      pointer-events: none;
+      display: none;
+    }
+
+    /* ============ Celebration overlay ============ */
+    .celebrate-card {
+      text-align: center;
+      padding: 40px 24px;
+    }
+    .celebrate-card .emoji { font-size: 50px; margin-bottom: 12px; }
+    .celebrate-card h3 { font-size: 20px; color: var(--navy); margin-bottom: 6px; }
+    .celebrate-card p { color: var(--text-mute); font-size: 14px; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- PIN gate -->
+    <div id="pin-gate" style="display:none;">
+      <div class="pin-card">
+        <div class="pin-icon"><span class="mdi mdi-lock-outline"></span></div>
+        <h2 class="pin-title">请输入查看密码</h2>
+        <p class="pin-sub" id="pin-proj-name">—</p>
+        <div class="pin-dots" id="pin-dots">
+          <span></span><span></span><span></span><span></span>
+        </div>
+        <input type="hidden" id="pin-hidden" autocomplete="off">
+        <p class="pin-err" id="pin-err"></p>
+        <div class="keypad">
+          <button class="kp" data-k="1">1</button>
+          <button class="kp" data-k="2">2</button>
+          <button class="kp" data-k="3">3</button>
+          <button class="kp" data-k="4">4</button>
+          <button class="kp" data-k="5">5</button>
+          <button class="kp" data-k="6">6</button>
+          <button class="kp" data-k="7">7</button>
+          <button class="kp" data-k="8">8</button>
+          <button class="kp" data-k="9">9</button>
+          <button class="kp kp-fn" id="kp-clear"><span class="mdi mdi-close"></span></button>
+          <button class="kp" data-k="0">0</button>
+          <button class="kp kp-fn" id="kp-del"><span class="mdi mdi-backspace-outline"></span></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Loader -->
+    <div id="loader">
+      <div class="spinner"></div>
+      <p>正在加载项目进度…</p>
+    </div>
+
+    <!-- Error screen -->
+    <div id="error-screen">
+      <div class="err-icon"><span class="mdi mdi-alert-circle-outline"></span></div>
+      <h2 id="err-title">无法加载项目</h2>
+      <p id="err-msg">请检查链接是否正确，或稍后重试。</p>
+      <button onclick="location.reload()"><span class="mdi mdi-refresh"></span> 重新加载</button>
+    </div>
+
+    <!-- Main app -->
+    <div id="app-root" style="display:none;">
+      <header class="header">
+        <div class="header-top">
+          <div class="header-info">
+            <div class="eyebrow"><span class="mdi mdi-shield-home-outline"></span>客户进度监督</div>
+            <h1 class="project-name" id="p-name">—</h1>
+            <div class="date-range">
+              <span class="mdi mdi-calendar-month-outline"></span>
+              <span id="p-daterange">—</span>
+            </div>
+          </div>
+          <button class="refresh-btn" id="refresh-btn" aria-label="刷新"><span class="mdi mdi-refresh"></span></button>
+          <div class="ring-wrap">
+            <svg width="92" height="92" viewBox="0 0 92 92">
+              <circle class="ring-bg" cx="46" cy="46" r="39" fill="none" stroke-width="7"/>
+              <circle class="ring-fg" id="ring-fg" cx="46" cy="46" r="39" fill="none" stroke-width="7"
+                stroke-dasharray="245" stroke-dashoffset="245"/>
+            </svg>
+            <div class="ring-text">
+              <div class="pct" id="ring-pct">0%</div>
+              <div class="lbl">完成度</div>
+            </div>
+          </div>
+        </div>
+        <div class="stats">
+          <div class="stat s-day">
+            <span class="mdi mdi-calendar-today"></span>
+            <div class="v" id="stat-day">—</div>
+            <div class="t">当前/总天数</div>
+          </div>
+          <div class="stat s-done">
+            <span class="mdi mdi-check-decagram"></span>
+            <div class="v" id="stat-done">—</div>
+            <div class="t">已完成任务</div>
+          </div>
+          <div class="stat s-delay">
+            <span class="mdi mdi-alert-octagon-outline"></span>
+            <div class="v" id="stat-delay">—</div>
+            <div class="t">已延期</div>
+          </div>
+        </div>
+      </header>
+
+      <div id="banner-slot"></div>
+
+      <div class="sync-status" id="sync-status">
+        <span class="dot"></span>
+        <span id="sync-text">等待同步…</span>
+      </div>
+
+      <!-- Timeline view -->
+      <section class="view active" id="view-timeline">
+        <div class="timeline" id="timeline"></div>
+      </section>
+
+      <!-- Checklist view -->
+      <section class="view" id="view-checklist">
+        <div class="cl-progress">
+          <div class="cl-progress-top">
+            <span class="label">整体进度</span>
+            <span class="num"><b id="cl-done">0</b> / <span id="cl-total">0</span> 已完成</span>
+          </div>
+          <div class="cl-bar"><div class="cl-bar-fill" id="cl-bar-fill" style="width:0%"></div></div>
+        </div>
+        <div id="checklist"></div>
+      </section>
+    </div>
+
+    <!-- Bottom tab bar -->
+    <nav class="tabbar" id="tabbar" style="display:none;">
+      <button class="tab active" data-view="timeline">
+        <span class="mdi mdi-chart-timeline-variant"></span>
+        <span>进度</span>
+      </button>
+      <button class="tab" data-view="checklist">
+        <span class="mdi mdi-format-list-checks"></span>
+        <span>任务</span>
+      </button>
+    </nav>
+
+    <div id="toast"></div>
+    <canvas id="confetti"></canvas>
+  </div>
+
+  <script>
+  (function () {
+    'use strict';
+
+    // ==================== Config ====================
+    const POLL_INTERVAL = 8000;
+    const MS_DAY = 86400000;
+    const WEEKDAYS = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+
+    // ==================== Project ID ====================
+    const pathPart = window.location.pathname.split('/c/')[1];
+    const projectId = pathPart ? pathPart.split('/')[0].split('?')[0].split('#')[0] : '';
+
+    // ==================== State ====================
+    const state = {
+      project: null,
+      lastUpdatedAt: null,
+      pendingToggles: new Map(), // taskId -> expected done
+      activeView: 'timeline',
+      pollTimer: null,
+      celebrated: false,
+      syncing: false
+    };
+
+    // ==================== DOM ====================
+    const $ = (id) => document.getElementById(id);
+    const loader = $('loader');
+    const errScreen = $('error-screen');
+    const appRoot = $('app-root');
+    const tabbar = $('tabbar');
+
+    // ==================== Date Utils ====================
+    function parseDate(str) {
+      const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(str || '');
+      if (m) return new Date(+m[1], +m[2] - 1, +m[3]);
+      const d = new Date(str);
+      return isNaN(d) ? new Date() : d;
+    }
+    function startOfDay(d) { const x = new Date(d); x.setHours(0, 0, 0, 0); return x; }
+    function daysBetween(a, b) { return Math.round((startOfDay(b) - startOfDay(a)) / MS_DAY); }
+    function addDays(date, n) { const d = new Date(date); d.setDate(d.getDate() + n); return d; }
+    function fmtDate(d) {
+      return (d.getMonth() + 1) + '月' + d.getDate() + '日 ' + WEEKDAYS[d.getDay()];
+    }
+    function fmtShort(d) {
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return m + '/' + day;
+    }
+    function fmtTime(d) {
+      const p = (n) => String(n).padStart(2, '0');
+      return p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
+    }
+
+    // ==================== Derived Data ====================
+    function getMetrics() {
+      const p = state.project;
+      if (!p) return null;
+      const start = parseDate(p.startDate);
+      const finish = parseDate(p.finishDate);
+      const today = startOfDay(new Date());
+      const currentDay = daysBetween(start, today) + 1;
+      const totalDays = daysBetween(start, finish) + 1;
+      const tasks = p.tasks || [];
+      const doneCount = tasks.filter(t => t.done).length;
+      const delayedCount = tasks.filter(t => !t.done && currentDay > (t.start + t.dur - 1)).length;
+      const totalTasks = tasks.length;
+      const pct = totalTasks ? Math.round((doneCount / totalTasks) * 100) : 0;
+      return { start, finish, today, currentDay, totalDays, tasks, doneCount, delayedCount, totalTasks, pct };
+    }
+
+    function taskStatus(task, currentDay) {
+      if (task.done) return 'done';
+      const endDay = task.start + task.dur - 1;
+      if (currentDay >= task.start && currentDay <= endDay) return 'active';
+      if (currentDay > endDay) return 'delayed';
+      return 'pending';
+    }
+
+    const STATUS_LABEL = { done: '已完成', active: '进行中', delayed: '已延期', pending: '待开始' };
+
+    function taskDateRange(task, start) {
+      const s = addDays(start, task.start - 1);
+      const e = addDays(start, task.start + task.dur - 2);
+      return fmtShort(s) + ' → ' + fmtShort(e);
+    }
+
+    // ==================== API ====================
+    async function fetchProject() {
+      const res = await fetch('/api/project/' + projectId, { cache: 'no-store' });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.error || '项目不存在');
+      }
+      return res.json();
+    }
+
+    async function toggleTaskApi(taskId) {
+      const res = await fetch('/api/project/' + projectId + '/task/' + taskId + '/toggle', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' }
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.error || '操作失败');
+      }
+      return res.json();
+    }
+
+    // ==================== Render: Header ====================
+    function renderHeader(m) {
+      $('p-name').textContent = state.project.name || '装修项目';
+      $('p-daterange').textContent = fmtDate(m.start) + ' → ' + fmtDate(m.finish);
+
+      // progress ring
+      const circ = 2 * Math.PI * 39;
+      $('ring-fg').setAttribute('stroke-dasharray', circ.toFixed(2));
+      const offset = circ * (1 - m.pct / 100);
+      $('ring-fg').style.strokeDashoffset = offset.toFixed(2);
+      $('ring-pct').textContent = m.pct + '%';
+
+      // stats
+      const dispDay = m.currentDay < 1 ? 0 : (m.currentDay > m.totalDays ? m.totalDays : m.currentDay);
+      $('stat-day').innerHTML = dispDay + ' <small>/ ' + m.totalDays + '</small>';
+      $('stat-done').innerHTML = m.doneCount + ' <small>/ ' + m.totalTasks + '</small>';
+      const delayEl = $('stat-delay');
+      delayEl.textContent = m.delayedCount;
+      delayEl.classList.toggle('has-delay', m.delayedCount > 0);
+    }
+
+    // ==================== Render: Banner ====================
+    function renderBanner(m) {
+      const slot = $('banner-slot');
+      const allDone = m.totalTasks > 0 && m.doneCount === m.totalTasks;
+      const notStarted = m.currentDay < 1;
+      const pastEnd = m.currentDay > m.totalDays && !allDone;
+
+      let html = '';
+      if (allDone) {
+        html = '<div class="banner ok"><span class="mdi mdi-party-popper"></span>装修已全部完成！</div>';
+      } else if (notStarted) {
+        html = '<div class="banner info"><span class="mdi mdi-calendar-clock"></span>项目即将开始 · 计划 ' + fmtDate(m.start) + ' 动工</div>';
+      } else if (pastEnd) {
+        html = '<div class="banner warn"><span class="mdi mdi-alert"></span>项目已逾期 · 超 ' + (m.currentDay - m.totalDays) + ' 天，仍有 ' + (m.totalTasks - m.doneCount) + ' 项未完成</div>';
+      }
+      slot.innerHTML = html;
+    }
+
+    // ==================== Render: Timeline ====================
+    function renderTimeline(m) {
+      const wrap = $('timeline');
+      if (!m.tasks.length) {
+        wrap.innerHTML = '<div class="empty"><span class="mdi mdi-clipboard-text-outline"></span><p>暂无任务安排</p></div>';
+        return;
+      }
+
+      const tasks = m.tasks.slice().sort((a, b) => a.start - b.start || a.dur - b.dur);
+      let html = '';
+      let todayInserted = false;
+
+      tasks.forEach((task) => {
+        // Insert today marker before first task whose start > currentDay
+        if (!todayInserted && task.start > m.currentDay && m.currentDay >= 1) {
+          html += todayMarkerHTML(m);
+          todayInserted = true;
+        }
+        html += timelineItemHTML(task, m);
+      });
+
+      // If we never inserted and project is ongoing, append at end
+      if (!todayInserted && m.currentDay >= 1 && m.currentDay <= m.totalDays) {
+        html += todayMarkerHTML(m);
+      }
+      // If project hasn't started, put today marker at the very top
+      if (m.currentDay < 1) {
+        html = todayMarkerHTML(m) + html;
+      }
+
+      wrap.innerHTML = html;
+      bindTimelineEvents();
+    }
+
+    function todayMarkerHTML(m) {
+      const todayDate = addDays(m.start, Math.max(0, m.currentDay - 1));
+      return '<div class="tl-today">📍 今天 · 第' + Math.max(1, m.currentDay) + '天 · ' + fmtShort(todayDate) + '</div>';
+    }
+
+    function timelineItemHTML(task, m) {
+      const st = taskStatus(task, m.currentDay);
+      const pending = state.pendingToggles.has(task.id);
+      const dotIcon = st === 'done' ? 'mdi-check'
+                    : st === 'delayed' ? 'mdi-exclamation'
+                    : st === 'active' ? 'mdi-circle-medium'
+                    : '';
+      const range = taskDateRange(task, m.start);
+
+      let meta = '';
+      meta += '<span><span class="mdi mdi-calendar-blank-outline"></span>' + range + '</span>';
+      meta += '<span><span class="mdi mdi-timer-sand-empty"></span>第' + task.start + '天起 · ' + task.dur + '天</span>';
+      if (task.labor) meta += '<span><span class="mdi mdi-account-hard-hat"></span>' + esc(task.labor) + '</span>';
+
+      let note = '';
+      if (task.note) {
+        note = '<div class="tl-note"><span class="mdi mdi-note-text-outline"></span><span>' + esc(task.note) + '</span></div>';
+      }
+
+      return '' +
+        '<div class="tl-item">' +
+          '<div class="tl-dot ' + st + '">' + (dotIcon ? '<span class="mdi ' + dotIcon + '"></span>' : '') + '</div>' +
+          '<div class="tl-card' + (pending ? ' toggling' : '') + '" data-task="' + task.id + '">' +
+            '<div class="tl-card-head">' +
+              '<div class="tl-icon ' + st + '"><span class="mdi mdi-' + esc(task.icon || 'wrench') + '"></span></div>' +
+              '<div class="tl-name' + (st === 'done' ? ' struck' : '') + '">' + esc(task.name) + '</div>' +
+              '<span class="badge ' + st + '">' + STATUS_LABEL[st] + '</span>' +
+            '</div>' +
+            '<div class="tl-meta">' + meta + '</div>' +
+            note +
+          '</div>' +
+        '</div>';
+    }
+
+    function bindTimelineEvents() {
+      document.querySelectorAll('#timeline .tl-card[data-task]').forEach(card => {
+        card.addEventListener('click', () => toggleTask(card.dataset.task));
+      });
+    }
+
+    // ==================== Render: Checklist ====================
+    function renderChecklist(m) {
+      const list = $('checklist');
+      $('cl-done').textContent = m.doneCount;
+      $('cl-total').textContent = m.totalTasks;
+      $('cl-bar-fill').style.width = m.pct + '%';
+
+      if (!m.tasks.length) {
+        list.innerHTML = '<div class="empty"><span class="mdi mdi-clipboard-text-outline"></span><p>暂无任务安排</p></div>';
+        return;
+      }
+
+      const tasks = m.tasks.slice().sort((a, b) => a.start - b.start || a.dur - b.dur);
+      let html = '';
+      tasks.forEach(task => { html += checklistCardHTML(task, m); });
+      list.innerHTML = html;
+
+      list.querySelectorAll('.cl-card[data-task]').forEach(card => {
+        card.addEventListener('click', () => toggleTask(card.dataset.task));
+      });
+    }
+
+    function checklistCardHTML(task, m) {
+      const st = taskStatus(task, m.currentDay);
+      const pending = state.pendingToggles.has(task.id);
+      const range = taskDateRange(task, m.start);
+
+      let sub = '';
+      sub += '<span><span class="mdi mdi-calendar-blank-outline"></span>' + range + '</span>';
+      sub += '<span><span class="mdi mdi-timer-sand-empty"></span>' + task.dur + '天</span>';
+      if (task.labor) sub += '<span><span class="mdi mdi-account-hard-hat"></span>' + esc(task.labor) + '</span>';
+      if (st === 'delayed') {
+        sub += '<span class="cl-overdue"><span class="mdi mdi-alert"></span>已逾期</span>';
+      }
+
+      let note = '';
+      if (task.note) {
+        note = '<div class="cl-note"><span class="mdi mdi-note-text-outline"></span><span>' + esc(task.note) + '</span></div>';
+      }
+
+      return '' +
+        '<div class="cl-card ' + st + (task.done ? ' done' : '') + (pending ? ' toggling' : '') + '" data-task="' + task.id + '">' +
+          '<div class="cl-icon ' + st + '"><span class="mdi mdi-' + esc(task.icon || 'wrench') + '"></span></div>' +
+          '<div class="cl-body">' +
+            '<div class="cl-name' + (task.done ? ' struck' : '') + '">' + esc(task.name) + '</div>' +
+            '<div class="cl-sub">' + sub + '</div>' +
+            note +
+          '</div>' +
+          '<div class="checkbox"><span class="mdi mdi-check"></span></div>' +
+        '</div>';
+    }
+
+    // ==================== Render All ====================
+    function render() {
+      const m = getMetrics();
+      if (!m) return;
+      renderHeader(m);
+      renderBanner(m);
+      renderTimeline(m);
+      renderChecklist(m);
+      checkCelebration(m);
+    }
+
+    // ==================== Celebration ====================
+    function checkCelebration(m) {
+      const allDone = m.totalTasks > 0 && m.doneCount === m.totalTasks;
+      if (allDone && !state.celebrated) {
+        state.celebrated = true;
+        launchConfetti();
+        showToast('恭喜！装修全部完成 🎉', 'ok');
+      } else if (!allDone) {
+        state.celebrated = false;
+      }
+    }
+
+    // ==================== Toggle ====================
+    async function toggleTask(taskId) {
+      if (state.pendingToggles.has(taskId)) return;
+      const task = state.project.tasks.find(t => t.id === taskId);
+      if (!task) return;
+      const prevDone = task.done;
+      const newDone = !prevDone;
+      // optimistic
+      task.done = newDone;
+      state.pendingToggles.set(taskId, newDone);
+      render();
+      try {
+        const updated = await toggleTaskApi(taskId);
+        const t = state.project.tasks.find(x => x.id === taskId);
+        if (t) Object.assign(t, updated);
+        state.pendingToggles.delete(taskId);
+        // refresh updatedAt via immediate sync
+        sync(true);
+      } catch (e) {
+        // revert
+        const t = state.project.tasks.find(x => x.id === taskId);
+        if (t) t.done = prevDone;
+        state.pendingToggles.delete(taskId);
+        render();
+        showToast('同步失败，已恢复', 'error');
+      }
+    }
+
+    // ==================== Sync ====================
+    async function sync(silent) {
+      if (state.syncing) return;
+      state.syncing = true;
+      const syncEl = $('sync-status');
+      syncEl.classList.add('syncing');
+      syncEl.classList.remove('error');
+      try {
+        const project = await fetchProject();
+        const changed = !state.project || project.updatedAt !== state.lastUpdatedAt;
+        if (changed) {
+          state.project = project;
+          state.lastUpdatedAt = project.updatedAt;
+          // re-apply pending optimistic toggles
+          for (const [tid, done] of state.pendingToggles) {
+            const t = (project.tasks || []).find(x => x.id === tid);
+            if (t) t.done = done;
+          }
+          render();
+        }
+        $('sync-text').textContent = '最后同步: ' + fmtTime(new Date());
+      } catch (e) {
+        syncEl.classList.remove('syncing');
+        syncEl.classList.add('error');
+        $('sync-text').textContent = '同步失败 · 将自动重试';
+        if (!silent) showToast('网络异常，同步失败', 'error');
+      } finally {
+        state.syncing = false;
+        syncEl.classList.remove('syncing');
+      }
+    }
+
+    function startPolling() {
+      stopPolling();
+      state.pollTimer = setInterval(() => sync(true), POLL_INTERVAL);
+      // also sync when tab becomes visible
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) sync(true);
+      });
+    }
+    function stopPolling() {
+      if (state.pollTimer) { clearInterval(state.pollTimer); state.pollTimer = null; }
+    }
+
+    // ==================== Toast ====================
+    let toastTimer = null;
+    function showToast(msg, type) {
+      const t = $('toast');
+      const icon = type === 'error' ? 'mdi-alert-circle'
+                 : type === 'ok' ? 'mdi-check-circle'
+                 : 'mdi-information';
+      t.innerHTML = '<span class="mdi ' + icon + '"></span>' + esc(msg);
+      t.className = 'show' + (type === 'error' ? ' error' : '');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { t.className = t.className.replace('show', '').trim(); }, 2600);
+    }
+
+    // ==================== Confetti ====================
+    function launchConfetti() {
+      const canvas = $('confetti');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      canvas.style.display = 'block';
+      const colors = ['#f59e0b', '#fbbf24', '#059669', '#10b981', '#1e3a5f', '#dc2626', '#ffffff'];
+      const particles = [];
+      const count = 160;
+      for (let i = 0; i < count; i++) {
+        particles.push({
+          x: Math.random() * canvas.width,
+          y: -20 - Math.random() * canvas.height * 0.5,
+          w: 6 + Math.random() * 7,
+          h: 9 + Math.random() * 9,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          vy: 2 + Math.random() * 4,
+          vx: -2.5 + Math.random() * 5,
+          rot: Math.random() * 360,
+          vrot: -8 + Math.random() * 16,
+          shape: Math.random() > 0.5 ? 'rect' : 'circ'
+        });
+      }
+      let frames = 0;
+      const maxFrames = 320;
+      function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        let alive = 0;
+        particles.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.06;
+          p.rot += p.vrot;
+          if (p.y < canvas.height + 40) alive++;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot * Math.PI / 180);
+          ctx.fillStyle = p.color;
+          if (p.shape === 'rect') {
+            ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          } else {
+            ctx.beginPath();
+            ctx.arc(0, 0, p.w / 2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        });
+        frames++;
+        if (frames < maxFrames && alive > 0) {
+          requestAnimationFrame(animate);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          canvas.style.display = 'none';
+        }
+      }
+      animate();
+    }
+
+    // ==================== Tabs ====================
+    function switchView(view) {
+      state.activeView = view;
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      $('view-' + view).classList.add('active');
+      document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.view === view));
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ==================== Utils ====================
+    function esc(s) {
+      return String(s == null ? '' : s)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // ==================== Init ====================
+    let pinBuffer = '';
+    let fetchedProject = null;
+
+    function updatePinDots() {
+      const dots = $('pin-dots').querySelectorAll('span');
+      dots.forEach((d, i) => d.classList.toggle('filled', i < pinBuffer.length));
+    }
+
+    function setupKeypad() {
+      document.querySelectorAll('.kp[data-k]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (pinBuffer.length >= 4) return;
+          pinBuffer += btn.dataset.k;
+          updatePinDots();
+          $('pin-err').textContent = '';
+          if (pinBuffer.length === 4) {
+            setTimeout(checkPin, 200);
+          }
+        });
+      });
+      $('kp-clear').addEventListener('click', () => {
+        pinBuffer = '';
+        updatePinDots();
+        $('pin-err').textContent = '';
+      });
+      $('kp-del').addEventListener('click', () => {
+        pinBuffer = pinBuffer.slice(0, -1);
+        updatePinDots();
+        $('pin-err').textContent = '';
+      });
+    }
+
+    function checkPin() {
+      if (!fetchedProject) return;
+      if (pinBuffer === fetchedProject.pin) {
+        sessionStorage.setItem('renov_pin_' + projectId, pinBuffer);
+        $('pin-gate').style.display = 'none';
+        enterApp();
+      } else {
+        $('pin-err').textContent = '密码错误，请重试';
+        const card = document.querySelector('.pin-card');
+        card.classList.add('shake');
+        setTimeout(() => card.classList.remove('shake'), 400);
+        pinBuffer = '';
+        updatePinDots();
+      }
+    }
+
+    function enterApp() {
+      state.project = fetchedProject;
+      state.lastUpdatedAt = fetchedProject.updatedAt;
+      render();
+      $('sync-text').textContent = '最后同步: ' + fmtTime(new Date());
+      appRoot.style.display = 'block';
+      tabbar.style.display = 'flex';
+      loader.classList.add('hide');
+      setTimeout(() => { loader.style.display = 'none'; }, 400);
+      startPolling();
+    }
+
+    async function init() {
+      // tab events
+      document.querySelectorAll('.tab').forEach(tab => {
+        tab.addEventListener('click', () => switchView(tab.dataset.view));
+      });
+      // refresh btn
+      $('refresh-btn').addEventListener('click', async function () {
+        this.classList.add('spinning');
+        await sync(false);
+        setTimeout(() => this.classList.remove('spinning'), 600);
+      });
+      // resize confetti canvas
+      window.addEventListener('resize', () => {
+        const c = $('confetti');
+        if (c.style.display !== 'none') {
+          c.width = window.innerWidth;
+          c.height = window.innerHeight;
+        }
+      });
+
+      if (!projectId) {
+        showError('链接无效', '未找到项目编号，请确认访问链接是否完整。');
+        return;
+      }
+
+      try {
+        fetchedProject = await fetchProject();
+        $('pin-proj-name').textContent = fetchedProject.name;
+
+        // Check if already authenticated this session
+        const savedPin = sessionStorage.getItem('renov_pin_' + projectId);
+        if (savedPin && savedPin === fetchedProject.pin) {
+          loader.classList.add('hide');
+          setTimeout(() => { loader.style.display = 'none'; }, 400);
+          enterApp();
+        } else {
+          // Show PIN gate
+          setupKeypad();
+          loader.classList.add('hide');
+          setTimeout(() => { loader.style.display = 'none'; }, 400);
+          $('pin-gate').style.display = 'flex';
+          updatePinDots();
+        }
+      } catch (e) {
+        showError('无法加载项目', e.message || '项目不存在或已被删除。');
+      }
+    }
+
+    function showError(title, msg) {
+      loader.style.display = 'none';
+      $('err-title').textContent = title;
+      $('err-msg').textContent = msg;
+      errScreen.style.display = 'flex';
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', init);
+    } else {
+      init();
+    }
+  })();
+  </script>
+</body>
+</html>
